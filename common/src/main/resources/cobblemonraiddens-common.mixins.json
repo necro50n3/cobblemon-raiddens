@@ -32,6 +32,7 @@
         "den.LavaFluidMixin",
         "player.PlayerExtensionsKtMixin",
         "player.ServerPlayerMixin",
+        "player.SpectateBattleHandlerMixin",
         "raid.BattleActorMixin",
         "raid.BattleRegistryMixin",
         "raid.CommandsMixin",
