@@ -1,1 +1,3 @@
 - Fixed a translation key.
+- Fixed raid bosses spawning facing the incorrect direction for a tick.
+- Fixed an issue with spectating raid battles (cr: xIGBClutchIx)
