@@ -202,8 +202,9 @@ public class RaidNode implements AdventureNode {
                 return;
             }
 
-            if (region != null) pokemonEntity.moveTo(region.getBossPos());
-            else if (vec3 != null) pokemonEntity.moveTo(vec3);
+            if (region != null) pokemonEntity.moveTo(region.getBossPos(), 0F, 0F);
+            else if (vec3 != null) pokemonEntity.moveTo(vec3, 0F, 0F);
+            pokemonEntity.getEntityData().set(PokemonEntity.Companion.getSPAWN_DIRECTION(), 0F);
             level.addFreshEntity(pokemonEntity);
 
             for (ServerPlayer player : adventure.getPlayers()) {
