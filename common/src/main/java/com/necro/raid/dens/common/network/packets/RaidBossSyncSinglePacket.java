@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 
-public record RaidBossSyncSinglePacket(RaidBoss boss) implements CustomPacketPayload, ClientPacket {
+public record RaidBossSyncSinglePacket(RaidBoss boss) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_boss_sync_single");
     public static final Type<RaidBossSyncSinglePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, RaidBossSyncSinglePacket> CODEC = StreamCodec.ofMember(RaidBossSyncSinglePacket::write, RaidBossSyncSinglePacket::read);
@@ -67,7 +67,7 @@ public record RaidBossSyncSinglePacket(RaidBoss boss) implements CustomPacketPay
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         ClientRaidRegistry.register(this.boss);
     }
 }

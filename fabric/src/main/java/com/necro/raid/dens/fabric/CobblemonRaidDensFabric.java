@@ -105,8 +105,6 @@ public class CobblemonRaidDensFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new StatusEffectsReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new RaidSupportReloadListener());
 
-        NetworkMessages.init();
-
         if (ModCompat.CREATE.isLoaded()) this.registerDatapack("raiddenscreatecompat", "Raid Dens Create Compat");
         if (ModCompat.MEKANISM.isLoaded()) this.registerDatapack("raiddensmekanismcompat", "Raid Dens Mekanism Compat");
         if (ModCompat.MEGA_SHOWDOWN.isLoaded()) this.registerDatapack("msdadvancements", "Raid Dens MSD Advancements");

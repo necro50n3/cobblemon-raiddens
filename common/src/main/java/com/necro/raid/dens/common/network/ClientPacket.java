@@ -1,5 +1,7 @@
 package com.necro.raid.dens.common.network;
 
-public interface ClientPacket {
-    void handleClient();
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+public interface ClientPacket extends CustomPacketPayload {
+    void handle();
 }

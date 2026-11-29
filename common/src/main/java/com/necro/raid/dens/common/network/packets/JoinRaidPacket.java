@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record JoinRaidPacket(boolean isJoining) implements CustomPacketPayload, ClientPacket {
+public record JoinRaidPacket(boolean isJoining) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "join_raid");
     public static final Type<JoinRaidPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, JoinRaidPacket> CODEC = StreamCodec.ofMember(JoinRaidPacket::write, JoinRaidPacket::read);
@@ -29,7 +29,7 @@ public record JoinRaidPacket(boolean isJoining) implements CustomPacketPayload, 
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         if (this.isJoining) RaidDenGuiManager.RAID_OVERLAY = new RaidOverlay();
         else RaidDenGuiManager.RAID_OVERLAY = null;
     }

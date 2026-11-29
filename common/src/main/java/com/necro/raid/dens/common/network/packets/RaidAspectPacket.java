@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
-public record RaidAspectPacket(int entityId) implements CustomPacketPayload, ClientPacket {
+public record RaidAspectPacket(int entityId) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_aspect");
     public static final Type<RaidAspectPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RaidAspectPacket> CODEC = StreamCodec.ofMember(RaidAspectPacket::write, RaidAspectPacket::read);
@@ -32,7 +32,7 @@ public record RaidAspectPacket(int entityId) implements CustomPacketPayload, Cli
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         Entity entity = level.getEntity(this.entityId);

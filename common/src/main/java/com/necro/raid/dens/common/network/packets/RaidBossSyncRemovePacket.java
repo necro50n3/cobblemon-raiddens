@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record RaidBossSyncRemovePacket(ResourceLocation boss) implements CustomPacketPayload, ClientPacket {
+public record RaidBossSyncRemovePacket(ResourceLocation boss) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_boss_sync_remove");
     public static final Type<RaidBossSyncRemovePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, RaidBossSyncRemovePacket> CODEC = StreamCodec.ofMember(RaidBossSyncRemovePacket::write, RaidBossSyncRemovePacket::read);
@@ -28,7 +28,7 @@ public record RaidBossSyncRemovePacket(ResourceLocation boss) implements CustomP
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         ClientRaidRegistry.remove(this.boss);
     }
 }

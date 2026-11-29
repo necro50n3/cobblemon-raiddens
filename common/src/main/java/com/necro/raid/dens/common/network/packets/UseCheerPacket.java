@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-public record UseCheerPacket(CheerBagItem.CheerType cheerType) implements CustomPacketPayload, ServerPacket {
+public record UseCheerPacket(CheerBagItem.CheerType cheerType) implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "use_cheer");
     public static final Type<UseCheerPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, UseCheerPacket> CODEC = StreamCodec.ofMember(UseCheerPacket::write, UseCheerPacket::read);
@@ -35,7 +35,7 @@ public record UseCheerPacket(CheerBagItem.CheerType cheerType) implements Custom
     }
 
     @Override
-    public void handleServer(ServerPlayer player) {
+    public void handle(ServerPlayer player) {
         PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayer(player);
         if (battle == null) return;
         else if (!((IRaidBattle) battle).crd_isRaid()) return;

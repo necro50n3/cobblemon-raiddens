@@ -9,7 +9,6 @@ import com.necro.raid.dens.neoforge.dimensions.NeoForgeDimensions;
 import com.necro.raid.dens.neoforge.events.CommandsRegistrationEvent;
 import com.necro.raid.dens.neoforge.loot.NeoForgeLootConditions;
 import com.necro.raid.dens.neoforge.loot.NeoForgeLootFunctions;
-import com.necro.raid.dens.neoforge.network.NetworkMessages;
 import com.necro.raid.dens.neoforge.items.*;
 import com.necro.raid.dens.neoforge.sound.NeoForgeSounds;
 import com.necro.raid.dens.neoforge.statistics.NeoForgeStatistics;
@@ -60,7 +59,5 @@ public class CobblemonRaidDensNeoForge {
         RaidDenTab.CREATIVE_TABS.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(CommandsRegistrationEvent::registerCommands);
-
-        NetworkMessages.init();
     }
 }

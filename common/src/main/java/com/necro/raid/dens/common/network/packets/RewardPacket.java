@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record RewardPacket(float catchRate, String pokemon) implements CustomPacketPayload, ClientPacket {
+public record RewardPacket(float catchRate, String pokemon) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_reward");
     public static final Type<RewardPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RewardPacket> CODEC = StreamCodec.ofMember(RewardPacket::write, RewardPacket::read);
@@ -30,7 +30,7 @@ public record RewardPacket(float catchRate, String pokemon) implements CustomPac
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         RaidDenGuiManager.PRIORITY_QUEUE.add(new RaidRewardOverlay(this.catchRate, this.pokemon));
     }
 }

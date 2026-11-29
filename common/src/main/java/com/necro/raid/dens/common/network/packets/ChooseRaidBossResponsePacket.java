@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public record ChooseRaidBossResponsePacket(UUID raidId, ResourceLocation selectedBoss) implements CustomPacketPayload, ServerPacket {
+public record ChooseRaidBossResponsePacket(UUID raidId, ResourceLocation selectedBoss) implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "choose_raid_boss_response");
     public static final Type<ChooseRaidBossResponsePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ChooseRaidBossResponsePacket> CODEC = StreamCodec.ofMember(ChooseRaidBossResponsePacket::write, ChooseRaidBossResponsePacket::read);
@@ -34,7 +34,7 @@ public record ChooseRaidBossResponsePacket(UUID raidId, ResourceLocation selecte
     }
 
     @Override
-    public void handleServer(ServerPlayer player) {
+    public void handle(ServerPlayer player) {
         RaidSession session = RaidHelper.ACTIVE_RAIDS.get(this.raidId);
         RaidDenNetworkMessages.REMOVE_BOSS_SELECTOR.accept(player, this.raidId);
         session.onBossSelected(player, this.selectedBoss);

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
-public record LeaveRaidPacket() implements CustomPacketPayload, ServerPacket {
+public record LeaveRaidPacket() implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "leave_raid");
     public static final Type<LeaveRaidPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, LeaveRaidPacket> CODEC = StreamCodec.ofMember(LeaveRaidPacket::write, LeaveRaidPacket::read);
@@ -29,7 +29,7 @@ public record LeaveRaidPacket() implements CustomPacketPayload, ServerPacket {
     }
 
     @Override
-    public void handleServer(ServerPlayer player) {
+    public void handle(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         if (RaidUtils.isRaidDimension(level)) ((IRaidTeleporter) player).crd_returnHome();
     }

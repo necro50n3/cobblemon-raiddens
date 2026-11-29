@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record RaidLogPacket(String pokemon, String move) implements CustomPacketPayload, ClientPacket {
+public record RaidLogPacket(String pokemon, String move) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_log");
     public static final Type<RaidLogPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RaidLogPacket> CODEC = StreamCodec.ofMember(RaidLogPacket::write, RaidLogPacket::read);
@@ -30,7 +30,7 @@ public record RaidLogPacket(String pokemon, String move) implements CustomPacket
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         if (RaidDenGuiManager.RAID_OVERLAY == null) return;
 
         Component log = Component.translatable(

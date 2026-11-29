@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public record ChooseRaidBossPacket(UUID raidId, ResourceLocation option1, ResourceLocation option2) implements CustomPacketPayload, ClientPacket {
+public record ChooseRaidBossPacket(UUID raidId, ResourceLocation option1, ResourceLocation option2) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "choose_raid_boss");
     public static final Type<ChooseRaidBossPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ChooseRaidBossPacket> CODEC = StreamCodec.ofMember(ChooseRaidBossPacket::write, ChooseRaidBossPacket::read);
@@ -33,7 +33,7 @@ public record ChooseRaidBossPacket(UUID raidId, ResourceLocation option1, Resour
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         RaidDenGuiManager.PRIORITY_QUEUE.add(new RaidAdventureOverlay(this.raidId, this.option1, this.option2));
     }
 }

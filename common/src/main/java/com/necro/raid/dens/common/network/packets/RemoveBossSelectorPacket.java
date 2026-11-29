@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-public record RemoveBossSelectorPacket(UUID raidId) implements CustomPacketPayload, ClientPacket {
+public record RemoveBossSelectorPacket(UUID raidId) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "remove_boss_selector");
     public static final Type<RemoveBossSelectorPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RemoveBossSelectorPacket> CODEC = StreamCodec.ofMember(RemoveBossSelectorPacket::write, RemoveBossSelectorPacket::read);
@@ -31,7 +31,7 @@ public record RemoveBossSelectorPacket(UUID raidId) implements CustomPacketPaylo
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         RaidDenGuiManager.PRIORITY_QUEUE.removeIf(overlay -> overlay instanceof RaidAdventureOverlay adventure && adventure.raid().equals(this.raidId));
     }
 }

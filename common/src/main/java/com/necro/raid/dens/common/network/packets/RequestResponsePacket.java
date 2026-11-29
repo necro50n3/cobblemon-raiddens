@@ -21,7 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
-public record RequestResponsePacket(boolean accept, String player) implements CustomPacketPayload, ServerPacket {
+public record RequestResponsePacket(boolean accept, String player) implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "request_response");
     public static final Type<RequestResponsePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RequestResponsePacket> CODEC = StreamCodec.ofMember(RequestResponsePacket::write, RequestResponsePacket::read);
@@ -41,7 +41,7 @@ public record RequestResponsePacket(boolean accept, String player) implements Cu
     }
 
     @Override
-    public void handleServer(ServerPlayer host) {
+    public void handle(ServerPlayer host) {
         RequestHandler handler = RaidHelper.getRequest(host);
         if (handler == null) return;
         Player player = handler.getPlayer(this.player);

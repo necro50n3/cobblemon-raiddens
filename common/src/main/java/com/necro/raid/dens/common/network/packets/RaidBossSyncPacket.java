@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public record RaidBossSyncPacket(Collection<RaidBoss> registry) implements CustomPacketPayload, ClientPacket {
+public record RaidBossSyncPacket(Collection<RaidBoss> registry) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_boss_sync");
     public static final CustomPacketPayload.Type<RaidBossSyncPacket> PACKET_TYPE = new CustomPacketPayload.Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, RaidBossSyncPacket> CODEC = StreamCodec.ofMember(RaidBossSyncPacket::write, RaidBossSyncPacket::read);
@@ -67,7 +67,7 @@ public record RaidBossSyncPacket(Collection<RaidBoss> registry) implements Custo
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         ClientRaidRegistry.clear();
         for (RaidBoss boss : this.registry) ClientRaidRegistry.register(boss);
     }

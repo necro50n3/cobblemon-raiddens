@@ -12,7 +12,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-public record RequestPacket(String player) implements CustomPacketPayload, ClientPacket {
+public record RequestPacket(String player) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_request");
     public static final Type<RequestPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RequestPacket> CODEC = StreamCodec.ofMember(RequestPacket::write, RequestPacket::read);
@@ -31,7 +31,7 @@ public record RequestPacket(String player) implements CustomPacketPayload, Clien
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         if (CobblemonRaidDensClient.CLIENT_CONFIG.auto_accept_requests) RaidDenNetworkMessages.REQUEST_RESPONSE.accept(true, this.player());
         else RaidDenGuiManager.OVERLAY_QUEUE.add(new RaidRequestOverlay(this.player));
     }

@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
 
-public record RewardResponsePacket(boolean catchPokemon) implements CustomPacketPayload, ServerPacket {
+public record RewardResponsePacket(boolean catchPokemon) implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "reward_response");
     public static final Type<RewardResponsePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RewardResponsePacket> CODEC = StreamCodec.ofMember(RewardResponsePacket::write, RewardResponsePacket::read);
@@ -36,7 +36,7 @@ public record RewardResponsePacket(boolean catchPokemon) implements CustomPacket
     }
 
     @Override
-    public void handleServer(ServerPlayer player) {
+    public void handle(ServerPlayer player) {
         RewardHandler handler = RaidHelper.REWARD_QUEUE.get(player.getUUID());
         if (handler == null) {
             player.displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.reward.already_received_reward"), true);

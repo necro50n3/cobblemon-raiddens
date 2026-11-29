@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public record RaidHealthBarPacket(List<Integer> entityIds, boolean shouldRender) implements CustomPacketPayload, ClientPacket {
+public record RaidHealthBarPacket(List<Integer> entityIds, boolean shouldRender) implements ClientPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_health_bar");
     public static final Type<RaidHealthBarPacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RaidHealthBarPacket> CODEC = StreamCodec.ofMember(RaidHealthBarPacket::write, RaidHealthBarPacket::read);
@@ -35,7 +35,7 @@ public record RaidHealthBarPacket(List<Integer> entityIds, boolean shouldRender)
     }
 
     @Override
-    public void handleClient() {
+    public void handle() {
         if (Minecraft.getInstance().level == null) return;
         for (int entityId : this.entityIds()) {
             Entity entity = Minecraft.getInstance().level.getEntity(entityId);

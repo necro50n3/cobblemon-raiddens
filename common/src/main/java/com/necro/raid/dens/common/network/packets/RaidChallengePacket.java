@@ -5,7 +5,6 @@ import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.pokemon.PokemonSeenEvent;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
-import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleStartError;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
@@ -30,7 +29,6 @@ import com.necro.raid.dens.common.util.RaidUtils;
 import kotlin.Unit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
@@ -44,7 +42,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId, BattleFormat battleFormat) implements CustomPacketPayload, ServerPacket {
+public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId) implements ServerPacket {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_challenge");
     public static final Type<RaidChallengePacket> PACKET_TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, RaidChallengePacket> CODEC = StreamCodec.ofMember(RaidChallengePacket::write, RaidChallengePacket::read);
@@ -52,11 +50,10 @@ public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId, 
     public void write(FriendlyByteBuf buf) {
         buf.writeInt(this.targetedEntityId);
         buf.writeUUID(this.selectedPokemonId);
-        battleFormat.saveToBuffer((RegistryFriendlyByteBuf) buf);
     }
 
     public static RaidChallengePacket read(FriendlyByteBuf buf) {
-        return new RaidChallengePacket(buf.readInt(), buf.readUUID(), BattleFormat.Companion.loadFromBuffer((RegistryFriendlyByteBuf) buf));
+        return new RaidChallengePacket(buf.readInt(), buf.readUUID());
     }
 
     @Override
@@ -65,7 +62,7 @@ public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId, 
     }
 
     @Override
-    public void handleServer(ServerPlayer player) {
+    public void handle(ServerPlayer player) {
         Entity entity = player.level().getEntity(this.targetedEntityId);
         if (!(entity instanceof PokemonEntity pokemonEntity) || pokemonEntity.getOwner() != null) return;
         else if (!((IRaidAccessor) pokemonEntity).crd_isRaidBoss()) return;
@@ -141,7 +138,7 @@ public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId, 
 
             MutableComponent error = null;
             if (!battleTeam.isEmpty() && battleTeam.getFirst().getHealth() <= 0) {
-                error = BattleStartError.Companion.insufficientPokemon(player, this.battleFormat.getBattleType().getSlotsPerActor(), actor.getPokemonList().size()).getMessageFor(player);
+                error = BattleStartError.Companion.insufficientPokemon(player, raid.boss().getBattleFormat().format().getBattleType().getSlotsPerActor(), actor.getPokemonList().size()).getMessageFor(player);
             }
             else if (actor.getPokemonList().stream().anyMatch(battlePokemon -> battlePokemon.getEntity() != null && battlePokemon.getEntity().isBusy())) {
                 error = BattleStartError.Companion.targetIsBusy(player.getDisplayName()).getMessageFor(player);
