@@ -1,10 +1,13 @@
 package com.necro.raid.dens.common.compat.jade;
 
+import com.cobblemon.mod.common.api.pokedex.PokedexEntryProgress;
+import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.item.PokemonItem;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.blocks.block.RaidCrystalBlock;
 import com.necro.raid.dens.common.blocks.entity.RaidCrystalBlockEntity;
 import com.necro.raid.dens.common.client.ClientRaidRegistry;
+import com.necro.raid.dens.common.client.config.RaidConfigSync;
 import com.necro.raid.dens.common.compat.ModCompat;
 import com.necro.raid.dens.common.data.raid.RaidBoss;
 import com.necro.raid.dens.common.data.raid.RaidFeature;
@@ -44,7 +47,8 @@ public enum RaidCrystalComponents implements IBlockComponentProvider, IServerDat
         else if (raidBoss.getDisplaySpecies() == null) return currentIcon;
 
         ItemStack stack = PokemonItem.from(raidBoss.getDisplaySpecies(), raidBoss.getDisplayAspects(), 1, null);
-        return IElementHelper.get().item(stack, 1.5f);
+        boolean hasKnowledge = CobblemonClient.INSTANCE.getClientPokedexData().getKnowledgeForSpecies(raidBoss.getDisplaySpecies().getResourceIdentifier()) != PokedexEntryProgress.UNREGISTERED;
+        return new PokemonItemStackElement(stack, 1.5F, hasKnowledge);
     }
 
     private IElement getTeraTypeIcon(RaidType type) {
@@ -71,7 +75,10 @@ public enum RaidCrystalComponents implements IBlockComponentProvider, IServerDat
         RaidTier tier = blockState.getValue(RaidCrystalBlock.RAID_TIER);
         RaidType type = blockState.getValue(RaidCrystalBlock.RAID_TYPE);
 
-        MutableComponent component = raidBoss.getDisplaySpecies().getTranslatedName();
+        boolean hasKnowledge = CobblemonClient.INSTANCE.getClientPokedexData().getKnowledgeForSpecies(raidBoss.getDisplaySpecies().getResourceIdentifier()) != PokedexEntryProgress.UNREGISTERED;
+        boolean shouldObscure = RaidConfigSync.obscure.shouldObscure(hasKnowledge);
+
+        MutableComponent component = shouldObscure ? Component.literal("???") : raidBoss.getDisplaySpecies().getTranslatedName();
         Component feature = Component.translatable(RaidFeature.getTranslatable(raidBoss.getFeature()));
         component.append(" | ").append(feature);
         component.append(" | ").append(tier.getStars());

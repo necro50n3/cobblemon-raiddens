@@ -3,6 +3,7 @@ package com.necro.raid.dens.common.config;
 import com.necro.raid.dens.common.data.dimension.RaidAllocation;
 import com.necro.raid.dens.common.data.raid.RaidCycleMode;
 import com.necro.raid.dens.common.data.raid.RaidTimerMode;
+import com.necro.raid.dens.common.data.world.PreviewObscurer;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
@@ -57,4 +58,6 @@ public class RaidConfig implements ConfigData {
     public boolean player_invulnerability = true;
     @Comment("How many times a Wishing Piece can be used on a Raid Crystal before next reset (Set to -1 for no limit). Default: 1")
     public int wish_uses = 1;
+    @Comment("Whether the Jade/WTHIT preview for Raid Crystals should obscure the Pokemon icon and name (Options: ALWAYS, UNREGISTERED, NEVER). Default: NEVER")
+    public PreviewObscurer obscure = PreviewObscurer.NEVER;
 }

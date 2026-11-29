@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
   * <p>
   * Custom item interactions can be defined by subscribing to the event.
   * <p>
-  * The event can then be canceled to prevent subsequent hooks and the default right-click behavior.
+  * The event can then be cancelled to prevent subsequent hooks and the default right-click behaviour.
   */
 public class UseItemOnRaidCrystalEvent extends Cancelable {
     private final ItemStack itemStack;

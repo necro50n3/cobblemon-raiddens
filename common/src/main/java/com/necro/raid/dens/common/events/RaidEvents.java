@@ -96,7 +96,7 @@ public class RaidEvents {
      * <p>
      * Custom item interactions can be defined by subscribing to the event.
      * <p>
-     * The event can then be canceled to prevent subsequent hooks and the default right-click behavior.
+     * The event can then be cancelled to prevent subsequent hooks and the default right-click behaviour.
      */
     public static final ResultCancelableObservable<UseItemOnRaidCrystalEvent> USE_ITEM_ON_CRYSTAL = new ResultCancelableObservable<>();
 
