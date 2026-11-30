@@ -5,10 +5,12 @@ import com.necro.raid.dens.common.blocks.block.RaidCrystalBlock;
 import com.necro.raid.dens.common.data.raid.RaidCycleMode;
 import com.necro.raid.dens.common.data.raid.RaidTier;
 import com.necro.raid.dens.common.data.raid.RaidType;
+import com.necro.raid.dens.common.data.world.RaidChunkState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
@@ -23,10 +25,17 @@ public class RaidDenFeature extends Feature<BlockStateConfiguration> {
 
     @Override
     public boolean place(@NotNull FeaturePlaceContext<BlockStateConfiguration> context) {
+        boolean success = this.placeInner(context);
+        ChunkAccess chunk = context.level().getChunk(context.origin());
+        DataAttacher.CHUNK.markGenerated(chunk, success ? RaidChunkState.GENERATED_WITH_DEN : RaidChunkState.GENERATED_WITHOUT_DEN);
+        return success;
+    }
+
+    private boolean placeInner(@NotNull FeaturePlaceContext<BlockStateConfiguration> context) {
         if (!CobblemonRaidDens.CONFIG.enable_spawning) return false;
         else if (Arrays.stream(RaidTier.values()).noneMatch(RaidTier::isPresent)) return false;
         else if (Arrays.stream(RaidType.values()).noneMatch(RaidType::isPresent)) return false;
-        
+
         WorldGenLevel level = context.level();
         if (level.isClientSide()) return false;
 

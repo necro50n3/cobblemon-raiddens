@@ -12,6 +12,7 @@ import com.necro.raid.dens.neoforge.loot.NeoForgeLootFunctions;
 import com.necro.raid.dens.neoforge.items.*;
 import com.necro.raid.dens.neoforge.sound.NeoForgeSounds;
 import com.necro.raid.dens.neoforge.statistics.NeoForgeStatistics;
+import com.necro.raid.dens.neoforge.worldgen.NeoForgeChunkAttachments;
 import com.necro.raid.dens.neoforge.worldgen.NeoForgeFeatures;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -57,6 +58,8 @@ public class CobblemonRaidDensNeoForge {
         NeoForgeCriteriaTriggers.registerCriteriaTriggers();
         NeoForgeCriteriaTriggers.TRIGGERS.register(modBus);
         RaidDenTab.CREATIVE_TABS.register(modBus);
+        NeoForgeChunkAttachments.registerAttachments();
+        NeoForgeChunkAttachments.ATTACHMENTS.register(modBus);
 
         NeoForge.EVENT_BUS.addListener(CommandsRegistrationEvent::registerCommands);
     }
