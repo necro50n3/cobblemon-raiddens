@@ -118,11 +118,14 @@ public class RaidCrystalBlock extends BaseEntityBlock {
     protected @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack itemStack, @NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull Player player, @NotNull InteractionHand interactionHand, @NotNull BlockHitResult blockHitResult) {
         if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
 
-        UseItemOnRaidCrystalEvent event = new UseItemOnRaidCrystalEvent(itemStack, blockState, (ServerLevel) level, blockPos, (ServerPlayer) player, interactionHand, blockHitResult);
-        if (!RaidEvents.USE_ITEM_ON_CRYSTAL.postWithResult(event)) return ItemInteractionResult.SUCCESS;
-
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (!(blockEntity instanceof RaidCrystalBlockEntity raidCrystal)) return ItemInteractionResult.FAIL;
+
+        if (!raidCrystal.isInProgress()) {
+            UseItemOnRaidCrystalEvent event = new UseItemOnRaidCrystalEvent(itemStack, blockState, (ServerLevel) level, blockPos, (ServerPlayer) player, interactionHand, blockHitResult);
+            if (!RaidEvents.USE_ITEM_ON_CRYSTAL.postWithResult(event)) return ItemInteractionResult.SUCCESS;
+        }
+
         if (raidCrystal.getRaidBoss() == null) return ItemInteractionResult.FAIL;
         else if (RaidRegionHelper.getRegion(raidCrystal.getUuid()) != null && raidCrystal.isPlayerParticipating(player)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         else if (raidCrystal.isOpen()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

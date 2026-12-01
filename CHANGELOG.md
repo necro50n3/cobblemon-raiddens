@@ -1,4 +1,5 @@
 - Added the ability to obscure the raid Jade/WTHIT preview name and icon in the common config.
 - Fixed a translation key.
 - Fixed raid bosses spawning facing the incorrect direction for a tick.
+- Fixed an issue with raid cancelling when certain items are used on a Raid Den.
 - Fixed an issue with spectating raid battles (cr: xIGBClutchIx).
