@@ -148,7 +148,7 @@ public class RaidEvents {
 
         RaidEvents.RAID_DEN_LOAD.subscribe(Priority.NORMAL, event -> {
             ChunkAccess chunk = event.getLevel().getChunk(event.getBlockPos());
-            DataAttacher.CHUNK.markGenerated(chunk, RaidChunkState.GENERATED_WITH_DEN);
+            DataAttacher.CHUNK.markGenerated(chunk, RaidChunkState.WITHOUT_DEN);
         });
     }
 }

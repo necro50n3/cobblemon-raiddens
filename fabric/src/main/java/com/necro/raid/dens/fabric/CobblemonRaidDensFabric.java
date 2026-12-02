@@ -5,6 +5,7 @@ import com.necro.raid.dens.common.commands.RaidAdminCommands;
 import com.necro.raid.dens.common.commands.RaidDenCommands;
 import com.necro.raid.dens.common.commands.RaidSpawnCommands;
 import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.data.world.RaidChunkState;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.network.*;
@@ -28,6 +29,7 @@ import com.necro.raid.dens.fabric.statistics.FabricStatistics;
 import com.necro.raid.dens.fabric.worldgen.FabricFeatures;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -64,8 +66,16 @@ public class CobblemonRaidDensFabric implements ModInitializer {
 
         CobblemonRaidDens.init();
 
-        AttachmentType<RaidChunkState> hasGenerated = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_chunk"), builder -> builder.persistent(RaidChunkState.CODEC));
-        DataAttacher.CHUNK = DataAttacher.initialize((chunk, status) -> chunk.setAttached(hasGenerated, status), chunk -> chunk.getAttachedOrElse(hasGenerated, RaidChunkState.NOT_GENERATED));
+        AttachmentType<RaidChunkState> raidChunk = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_chunk"), builder -> builder
+            .persistent(RaidChunkState.CODEC)
+            .syncWith(RaidChunkState.STREAM_CODEC, AttachmentSyncPredicate.all())
+        );
+        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder
+            .persistent(ChunkQueue.CODEC)
+            .syncWith(ChunkQueue.STREAM_CODEC, AttachmentSyncPredicate.all())
+        );
+        DataAttacher.CHUNK = DataAttacher.initialize((chunk, status) -> chunk.setAttached(raidChunk, status), chunk -> chunk.getAttachedOrElse(raidChunk, RaidChunkState.WITHOUT_DEN));
+        DataAttacher.LEVEL = DataAttacher.initialize((level, queue) -> level.setAttached(levelQueue, queue), level -> level.getAttachedOrElse(levelQueue, new ChunkQueue()));
 
         NetworkMessages.registerPayload();
         FabricBlocks.registerBlocks();

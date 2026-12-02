@@ -1,6 +1,8 @@
 package com.necro.raid.dens.common.worldgen;
 
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.data.world.RaidChunkState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 import java.util.function.BiConsumer;
@@ -8,6 +10,7 @@ import java.util.function.Function;
 
 public class DataAttacher<T, V> {
     public static DataAttacher<ChunkAccess, RaidChunkState> CHUNK;
+    public static DataAttacher<Level, ChunkQueue> LEVEL;
 
     private final BiConsumer<T, V> attacher;
     private final Function<T, V> getter;

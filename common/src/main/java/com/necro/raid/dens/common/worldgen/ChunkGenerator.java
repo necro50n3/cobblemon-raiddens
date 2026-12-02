@@ -1,5 +1,6 @@
 package com.necro.raid.dens.common.worldgen;
 
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.data.world.RaidChunkState;
 import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +15,7 @@ import java.util.*;
 public class ChunkGenerator {
     private static final long MAX_PROCESSING_TIME = Duration.ofMillis(16).toNanos();
 
-    private final Queue<ChunkPos> chunksToGenerate = new ArrayDeque<>();
+    private final ChunkQueue chunksToGenerate = new ChunkQueue();
     private final ServerLevel level;
 
     public ChunkGenerator(ServerLevel level) {
@@ -33,12 +34,12 @@ public class ChunkGenerator {
             ChunkAccess access = this.level.getChunk(pos.x, pos.z, ChunkStatus.FULL, true);
 
             if (!(access instanceof LevelChunk chunk)) continue;
-            if (DataAttacher.CHUNK.getGenerated(chunk) != RaidChunkState.NOT_GENERATED) continue;
+            if (DataAttacher.CHUNK.getGenerated(chunk) != RaidChunkState.WITHOUT_DEN) continue;
 
             // TODO: Raid Den Generator
             boolean success = true;
 
-            DataAttacher.CHUNK.markGenerated(chunk, success ? RaidChunkState.GENERATED_WITH_DEN : RaidChunkState.GENERATED_WITHOUT_DEN);
+            DataAttacher.CHUNK.markGenerated(chunk, success ? RaidChunkState.WITH_DEN : RaidChunkState.WITHOUT_DEN);
         }
     }
 
