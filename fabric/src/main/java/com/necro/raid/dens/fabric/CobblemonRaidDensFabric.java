@@ -1,12 +1,12 @@
 package com.necro.raid.dens.fabric;
 
+import com.mojang.serialization.Codec;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.commands.RaidAdminCommands;
 import com.necro.raid.dens.common.commands.RaidDenCommands;
 import com.necro.raid.dens.common.commands.RaidSpawnCommands;
 import com.necro.raid.dens.common.compat.ModCompat;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
-import com.necro.raid.dens.common.data.world.RaidChunkState;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.network.*;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
@@ -47,6 +47,7 @@ import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 
@@ -66,15 +67,15 @@ public class CobblemonRaidDensFabric implements ModInitializer {
 
         CobblemonRaidDens.init();
 
-        AttachmentType<RaidChunkState> raidChunk = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_chunk"), builder -> builder
-            .persistent(RaidChunkState.CODEC)
-            .syncWith(RaidChunkState.STREAM_CODEC, AttachmentSyncPredicate.all())
+        AttachmentType<Integer> raidCount = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_count"), builder -> builder
+            .persistent(Codec.INT)
+            .syncWith(ByteBufCodecs.fromCodec(Codec.INT), AttachmentSyncPredicate.all())
         );
-        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder
-            .persistent(ChunkQueue.CODEC)
-            .syncWith(ChunkQueue.STREAM_CODEC, AttachmentSyncPredicate.all())
-        );
-        DataAttacher.CHUNK = DataAttacher.initialize((chunk, status) -> chunk.setAttached(raidChunk, status), chunk -> chunk.getAttachedOrElse(raidChunk, RaidChunkState.WITHOUT_DEN));
+        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder.persistent(ChunkQueue.CODEC));
+        DataAttacher.CHUNK = DataAttacher.initialize((chunk, count) -> {
+            chunk.setAttached(raidCount, count);
+            chunk.setUnsaved(true);
+        }, chunk -> chunk.getAttachedOrElse(raidCount, -1));
         DataAttacher.LEVEL = DataAttacher.initialize((level, queue) -> level.setAttached(levelQueue, queue), level -> level.getAttachedOrElse(levelQueue, new ChunkQueue()));
 
         NetworkMessages.registerPayload();

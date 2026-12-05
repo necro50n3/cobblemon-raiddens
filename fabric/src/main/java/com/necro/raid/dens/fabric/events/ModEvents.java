@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.necro.raid.dens.common.client.gui.RaidDenGuiManager;
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -12,6 +13,8 @@ import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.showdown.events.RaidEvents;
+import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
+import com.necro.raid.dens.common.worldgen.DataAttacher;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -31,6 +34,7 @@ public class ModEvents {
         RaidJoinHelper.serverTick();
         RaidEvents.ScaleBossRaidEvent.tick();
         CustomRaidRegistries.RAID_REGISTRY.tick();
+        ChunkGeneratorManager.tick(server);
     }
 
     public static void clientTick(Minecraft client) {
@@ -63,12 +67,18 @@ public class ModEvents {
 
     public static void onServerStarted(MinecraftServer server) {
         RaidHelper.initHelper(server);
+        server.getAllLevels().forEach(level -> {
+            ChunkQueue queue = DataAttacher.LEVEL.get(level);
+            if (queue.isEmpty()) return;
+            ChunkGeneratorManager.register(level, queue);
+        });
     }
 
     public static void onServerClose(MinecraftServer server) {
         RaidJoinHelper.onServerClose();
         RaidHelper.onServerClose(server);
         CustomRaidRegistries.RAID_REGISTRY.close();
+        ChunkGeneratorManager.clear();
     }
 
     public static InteractionResultHolder<ItemStack> onUseItem(Player player, Level level, InteractionHand hand) {

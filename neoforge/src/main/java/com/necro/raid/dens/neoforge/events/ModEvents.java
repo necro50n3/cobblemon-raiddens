@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
@@ -15,6 +16,8 @@ import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.showdown.events.RaidEvents;
 import com.necro.raid.dens.common.util.RaidUtils;
+import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
+import com.necro.raid.dens.common.worldgen.DataAttacher;
 import com.necro.raid.dens.neoforge.events.reloader.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -58,6 +61,7 @@ public class ModEvents {
         RaidJoinHelper.serverTick();
         RaidEvents.ScaleBossRaidEvent.tick();
         CustomRaidRegistries.RAID_REGISTRY.tick();
+        ChunkGeneratorManager.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -90,6 +94,11 @@ public class ModEvents {
     @SubscribeEvent
     private static void onServerStarted(ServerStartedEvent event) {
         RaidHelper.initHelper(event.getServer());
+        event.getServer().getAllLevels().forEach(level -> {
+            ChunkQueue queue = DataAttacher.LEVEL.get(level);
+            if (queue.isEmpty()) return;
+            ChunkGeneratorManager.register(level, queue);
+        });
     }
 
     @SubscribeEvent
@@ -97,6 +106,7 @@ public class ModEvents {
         RaidJoinHelper.onServerClose();
         RaidHelper.onServerClose(event.getServer());
         CustomRaidRegistries.RAID_REGISTRY.close();
+        ChunkGeneratorManager.clear();
     }
 
     @SubscribeEvent
