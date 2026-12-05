@@ -111,7 +111,7 @@ public class RaidNode implements AdventureNode {
                 Integer index = CustomRaidRegistries.RAID_REGISTRY.getIndex(id);
                 if (index == null) continue;
                 double weight = CustomRaidRegistries.RAID_REGISTRY.getWeight(index);
-                map.add(id, weight);
+                map.add(id, weight == 0 ? 20 : weight);
             }
             RandomSource random = server.overworld().getRandom();
             this.option1 = map.getRandom(random).orElseGet(resolved::getFirst);
