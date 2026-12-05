@@ -41,12 +41,13 @@ public class ChunkGenerator {
     }
 
     public void tick(MinecraftServer server) {
-        if (this.chunksToGenerate.isEmpty()) return;
+        if (this.isFinished()) return;
         ServerLevel level = server.getLevel(this.level);
         if (level == null) return;
 
         long startTime = Util.getNanos();
-        while (!this.chunksToGenerate.isEmpty() && Util.getNanos() - startTime < MAX_PROCESSING_TIME) {
+        while (!this.isFinished() && Util.getNanos() - startTime < MAX_PROCESSING_TIME) {
+            this.progress++;
             ChunkPos pos = this.chunksToGenerate.poll();
             if (pos == null) continue;
             ChunkAccess access = level.getChunk(pos.x, pos.z, ChunkStatus.FULL, true);
@@ -55,10 +56,15 @@ public class ChunkGenerator {
             if (DataAttacher.CHUNK.get(chunk) > 0) continue;
 
             RaidCrystalSpawner.spawnInChunk(level, pos);
-            this.progress++;
         }
 
-        if (this.tick++ % UPDATE_TICKS == 0 || this.chunksToGenerate.isEmpty()) {
+        if (this.isFinished()) {
+            CobblemonRaidDens.LOGGER.info("Retrogen Completed: {}/{} Chunks.", this.progress, this.total);
+            DataAttacher.LEVEL.mark(level, new ChunkQueue());
+            return;
+        }
+
+        if (this.tick++ % UPDATE_TICKS == 0) {
             CobblemonRaidDens.LOGGER.info("Retrogen Progress: {}/{} Chunks.", this.progress, this.total);
             DataAttacher.LEVEL.mark(level, this.chunksToGenerate);
         }
