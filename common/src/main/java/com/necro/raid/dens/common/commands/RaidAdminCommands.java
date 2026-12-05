@@ -17,7 +17,6 @@ import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
 import com.necro.raid.dens.common.util.ComponentUtils;
 import com.necro.raid.dens.common.util.RaidUtils;
 import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
-import com.necro.raid.dens.common.worldgen.DataAttacher;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,7 +30,6 @@ import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class RaidAdminCommands {
     private static final Permission RESET_CLEARS = new RaidDenPermission("command.resetclears", PermissionLevel.CHEAT_COMMANDS_AND_COMMAND_BLOCKS);
@@ -103,11 +101,6 @@ public class RaidAdminCommands {
                         )
                     ),
                 RETROGEN, true
-            ))
-            .then(PermissionUtilsKt.permission(
-                Commands.literal("test")
-                    .executes(RaidAdminCommands::test),
-                CYCLE_RAIDS, true
             ))
         );
     }
@@ -223,13 +216,6 @@ public class RaidAdminCommands {
     private static int cancelRetrogen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerLevel level = DimensionArgument.getDimension(context, "level");
         ChunkGeneratorManager.cancel(level);
-        return 1;
-    }
-
-    private static int test(CommandContext<CommandSourceStack> context) {
-        BlockPos blockPos = BlockPos.containing(context.getSource().getPosition());
-        ChunkAccess chunk = context.getSource().getLevel().getChunk(blockPos);
-        context.getSource().sendSystemMessage(Component.literal("Chunk Dens: " + DataAttacher.CHUNK.get(chunk)));
         return 1;
     }
 }
