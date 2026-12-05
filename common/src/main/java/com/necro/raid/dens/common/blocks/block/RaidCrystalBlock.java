@@ -19,6 +19,7 @@ import com.necro.raid.dens.common.raids.helpers.RaidRegionHelper;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.ComponentUtils;
 import com.necro.raid.dens.common.util.RaidUtils;
+import com.necro.raid.dens.common.worldgen.DataAttacher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -249,8 +251,22 @@ public class RaidCrystalBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void onPlace(@NotNull BlockState blockState, @NotNull Level level, @NotNull BlockPos blockPos, @NotNull BlockState oldBlockState, boolean bl) {
+        super.onPlace(blockState, level, blockPos, oldBlockState, bl);
+
+        if (!level.isClientSide() && oldBlockState.getBlock() != this) {
+            LevelChunk chunk = level.getChunkAt(blockPos);
+            DataAttacher.CHUNK.mark(chunk, Math.max(DataAttacher.CHUNK.get(chunk), 0) + 1);
+        }
+    }
+
+    @Override
     protected void onRemove(@NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull BlockState blockState2, boolean bl) {
         if (!level.isClientSide() && level.getBlockEntity(blockPos) instanceof RaidCrystalBlockEntity blockEntity) {
+            if (blockState.getBlock() != blockState2.getBlock()) {
+                LevelChunk chunk = level.getChunkAt(blockPos);
+                DataAttacher.CHUNK.mark(chunk, Math.max(DataAttacher.CHUNK.get(chunk) - 1, 0));
+            }
             blockEntity.closeRaid();
             if (blockState.getValue(IS_NATURAL)) RaidHelper.resetClearedRaids(blockEntity.getUuid());
             RaidSession raid = RaidHelper.ACTIVE_RAIDS.get(blockEntity.getUuid());

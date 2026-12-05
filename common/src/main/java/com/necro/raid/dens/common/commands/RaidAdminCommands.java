@@ -16,14 +16,17 @@ import com.necro.raid.dens.common.raids.helpers.RaidHelper;
 import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
 import com.necro.raid.dens.common.util.ComponentUtils;
 import com.necro.raid.dens.common.util.RaidUtils;
+import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +36,7 @@ public class RaidAdminCommands {
     private static final Permission REFRESH = new RaidDenPermission("command.refreshother", PermissionLevel.CHEAT_COMMANDS_AND_COMMAND_BLOCKS);
     private static final Permission FORCE_CLEAR = new RaidDenPermission("command.forceclear", PermissionLevel.CHEAT_COMMANDS_AND_COMMAND_BLOCKS);
     private static final Permission CYCLE_RAIDS = new RaidDenPermission("command.cycleraids", PermissionLevel.CHEAT_COMMANDS_AND_COMMAND_BLOCKS);
+    private static final Permission RETROGEN = new RaidDenPermission("command.retrogen", PermissionLevel.CHEAT_COMMANDS_AND_COMMAND_BLOCKS);
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("crd")
@@ -81,6 +85,24 @@ public class RaidAdminCommands {
                 Commands.literal("cycleraids")
                     .executes(RaidAdminCommands::cycleRaids),
                 CYCLE_RAIDS, true
+            ))
+            .then(PermissionUtilsKt.permission(
+                Commands.literal("retrogen")
+                    .then(Commands.literal("start")
+                        .then(Commands.argument("level", DimensionArgument.dimension())
+                            .then(Commands.argument("min", ColumnPosArgument.columnPos())
+                                .then(Commands.argument("max", ColumnPosArgument.columnPos())
+                                    .executes(RaidAdminCommands::retrogen)
+                                )
+                            )
+                        )
+                    )
+                    .then(Commands.literal("cancel")
+                        .then(Commands.argument("level", DimensionArgument.dimension())
+                            .executes(RaidAdminCommands::cancelRetrogen)
+                        )
+                    ),
+                RETROGEN, true
             ))
         );
     }
@@ -176,5 +198,26 @@ public class RaidAdminCommands {
             context.getSource().sendFailure(Component.translatable("error.cobblemonraiddens.reset_mode_not_global"));
             return 0;
         }
+    }
+
+    private static int retrogen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerLevel level = DimensionArgument.getDimension(context, "level");
+        ColumnPos min = ColumnPosArgument.getColumnPos(context, "min");
+        ColumnPos max = ColumnPosArgument.getColumnPos(context, "max");
+        boolean success = ChunkGeneratorManager.register(level, min.x(), min.z(), max.x(), max.z());
+        if (success) {
+            context.getSource().sendSystemMessage(ComponentUtils.getSystemMessage("message.cobblemonraiddens.command.retrogen.success"));
+            return 1;
+        }
+        else {
+            context.getSource().sendSystemMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.command.retrogen.failure"));
+            return 0;
+        }
+    }
+
+    private static int cancelRetrogen(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerLevel level = DimensionArgument.getDimension(context, "level");
+        ChunkGeneratorManager.cancel(level);
+        return 1;
     }
 }

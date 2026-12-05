@@ -3,6 +3,7 @@ package com.necro.raid.dens.common.events;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.reactive.SimpleObservable;
 import com.necro.raid.dens.common.CobblemonRaidDens;
+import com.necro.raid.dens.common.blocks.entity.RaidCrystalBlockEntity;
 import com.necro.raid.dens.common.compat.ModCompat;
 import com.necro.raid.dens.common.compat.cobbledollars.RaidDensCobbleDollarsCompat;
 import com.necro.raid.dens.common.components.ModComponents;
@@ -12,9 +13,13 @@ import com.necro.raid.dens.common.items.item.RaidPouchItem;
 import com.necro.raid.dens.common.items.item.RaidShardItem;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.raids.rewards.RewardHandler;
+import com.necro.raid.dens.common.worldgen.DataAttacher;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class RaidEvents {
     // Raid Generation
@@ -141,6 +146,30 @@ public class RaidEvents {
             if (!event.itemStack().is(ModItems.WISHING_PIECE)) return;
             event.itemStack().useOn(new UseOnContext(event.player(), event.interactionHand(), event.blockHitResult()));
             event.cancel();
+        });
+
+        RaidEvents.RAID_DEN_LOAD.subscribe(Priority.NORMAL, event -> {
+            ChunkAccess chunk = event.getLevel().getChunk(event.getBlockPos());
+            if (DataAttacher.CHUNK.get(chunk) != -1) return;
+
+            int count = 0;
+            for (BlockPos blockPos : chunk.getBlockEntitiesPos()) {
+                BlockEntity blockEntity = chunk.getBlockEntity(blockPos);
+                if (blockEntity instanceof RaidCrystalBlockEntity) count++;
+            }
+            DataAttacher.CHUNK.mark(chunk, count);
+        });
+
+        RaidEvents.RAID_DEN_SPAWN.subscribe(Priority.NORMAL, event -> {
+            ChunkAccess chunk = event.getLevel().getChunk(event.getBlockPos());
+            if (DataAttacher.CHUNK.get(chunk) != -1) return;
+
+            int count = 0;
+            for (BlockPos blockPos : chunk.getBlockEntitiesPos()) {
+                BlockEntity blockEntity = chunk.getBlockEntity(blockPos);
+                if (blockEntity instanceof RaidCrystalBlockEntity) count++;
+            }
+            DataAttacher.CHUNK.mark(chunk, count);
         });
     }
 }

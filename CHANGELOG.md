@@ -1,4 +1,5 @@
 - Added the ability to obscure the raid Jade/WTHIT preview name and icon in the common config.
+- Added a `/crd retrogen` command to generate new raid dens in existing regions.
 - Fixed a translation key.
 - Fixed raid bosses spawning facing the incorrect direction for a tick.
 - Fixed an issue with raid cancelling when certain items are used on a Raid Den.

@@ -1,14 +1,17 @@
 package com.necro.raid.dens.fabric;
 
+import com.mojang.serialization.Codec;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.commands.RaidAdminCommands;
 import com.necro.raid.dens.common.commands.RaidDenCommands;
 import com.necro.raid.dens.common.commands.RaidSpawnCommands;
 import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.network.*;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.util.*;
+import com.necro.raid.dens.common.worldgen.DataAttacher;
 import com.necro.raid.dens.fabric.advancements.FabricCriteriaTriggers;
 import com.necro.raid.dens.fabric.blocks.FabricBlocks;
 import com.necro.raid.dens.fabric.components.FabricComponents;
@@ -25,6 +28,9 @@ import com.necro.raid.dens.fabric.sound.FabricSounds;
 import com.necro.raid.dens.fabric.statistics.FabricStatistics;
 import com.necro.raid.dens.fabric.worldgen.FabricFeatures;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -41,6 +47,7 @@ import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 
@@ -59,6 +66,17 @@ public class CobblemonRaidDensFabric implements ModInitializer {
         }
 
         CobblemonRaidDens.init();
+
+        AttachmentType<Integer> raidCount = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid_count"), builder -> builder
+            .persistent(Codec.INT)
+            .syncWith(ByteBufCodecs.fromCodec(Codec.INT), AttachmentSyncPredicate.all())
+        );
+        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder.persistent(ChunkQueue.CODEC));
+        DataAttacher.CHUNK = DataAttacher.initialize((chunk, count) -> {
+            chunk.setAttached(raidCount, count);
+            chunk.setUnsaved(true);
+        }, chunk -> chunk.getAttachedOrElse(raidCount, -1));
+        DataAttacher.LEVEL = DataAttacher.initialize((level, queue) -> level.setAttached(levelQueue, queue), level -> level.getAttachedOrElse(levelQueue, new ChunkQueue()));
 
         NetworkMessages.registerPayload();
         FabricBlocks.registerBlocks();
