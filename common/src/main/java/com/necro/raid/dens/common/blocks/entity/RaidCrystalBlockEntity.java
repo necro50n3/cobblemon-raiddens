@@ -21,6 +21,7 @@ import com.necro.raid.dens.common.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -97,7 +98,9 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
         if (this.canGenerateBoss(blockState) && (this.raidBoss == null || !this.exists())) this.generateRaid(level, blockPos, blockState);
 
         if (this.isInProgress() && isIdle) {
-            if (++this.inactiveTicks > 2400) this.closeRaid();
+            RaidRegion region = RaidRegionHelper.getRegion(this.getUuid());
+            if (region != null && region.isPlacing()) this.inactiveTicks = 0; // den is still generating — don't auto-close
+            else if (++this.inactiveTicks > 2400) this.closeRaid();
         }
         else this.inactiveTicks = 0;
 
@@ -229,18 +232,15 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public boolean spawnRaid(UUID playerId, RaidRegion region) {
         if (this.getLevel() == null) return false;
-        RaidBoss raid = this.getRaidBoss();
+        RaidBoss boss = this.getRaidBoss();
         ServerLevel level = ModDimensions.getRaidDimension(this.getLevel().getServer());
-        if (raid == null || region == null || level == null) {
+        if (boss == null || region == null || level == null) {
             CobblemonRaidDens.LOGGER.error("Could not load Raid {}", this.raidBoss);
             this.setRaidBoss(null, 0);
             return false;
         }
-        region.placeStructure(level);
-        return this.spawnRaid(playerId, raid, level);
-    }
+        region.startPlacement(level, () -> this.finishRaidStart(playerId));
 
-    public boolean spawnRaid(UUID playerId, RaidBoss boss, ServerLevel level) {
         RaidSession raid = new RaidSession(playerId, this.getUuid(), boss);
         raid.start(level.getServer());
         if (raid.isFinished()) return false;
@@ -254,6 +254,28 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         this.setChanged();
         return true;
+    }
+
+    private void finishRaidStart(UUID hostId) {
+        Level level = this.getLevel();
+        if (level == null || level.getServer() == null) return;
+        ServerPlayer host = level.getServer().getPlayerList().getPlayer(hostId);
+        if (host == null) {
+            ServerLevel raidLevel = ModDimensions.getRaidDimension(level.getServer());
+            if (raidLevel != null) RaidHelper.closeRaid(this.getUuid(), RaidState.CANCELLED, raidLevel);
+            this.closeRaid();
+            return;
+        }
+
+        RaidSession raid = RaidHelper.ACTIVE_RAIDS.get(this.getUuid());
+        RaidRegion region = RaidRegionHelper.getRegion(this.getUuid());
+        if (raid == null || region == null) return;
+
+        RaidUtils.teleportPlayerToRaid(host, level.getServer(), region);
+        this.syncAspects(host);
+        raid.start(level.getServer());
+        RaidInstance activeRaid = raid.getActive();
+        if (activeRaid != null) host.displayClientMessage(ComponentUtils.getSystemMessage(Component.translatable("message.cobblemonraiddens.raid.raid_start", activeRaid.getBossEntity().getDisplayName())), true);
     }
 
     public void clearRaid(boolean wasWin) {

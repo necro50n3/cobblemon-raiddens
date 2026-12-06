@@ -12,10 +12,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
-import java.time.Duration;
-
 public class ChunkGenerator {
-    private static final long MAX_PROCESSING_TIME = Duration.ofMillis(16).toNanos();
+    private static final long MAX_PROCESSING_TIME = 20_000_000L;
     private static final int UPDATE_TICKS = 20;
 
     private final ChunkQueue chunksToGenerate;

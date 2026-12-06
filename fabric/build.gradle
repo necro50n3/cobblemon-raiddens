@@ -38,19 +38,19 @@ repositories {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
-    modImplementation "net.fabricmc:fabric-language-kotlin:$rootProject.fabric_kotlin"
-    modImplementation "com.cobblemon:fabric:$rootProject.cobblemon_version"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-$rootProject.geckolib_version"
-    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-fabric:$rootProject.asymmetricbattles_version"
-    modRuntimeOnly "com.necro.sos.encounters:sosencounters-fabric:$rootProject.sosencounters_version"
-    include(modApi "me.shedaniel.cloth:cloth-config-fabric:$rootProject.cloth_config_version")
+    modImplementation "net.fabricmc:fabric-loader:$fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$fabric_api_version"
+    modImplementation "net.fabricmc:fabric-language-kotlin:$fabric_kotlin"
+    modImplementation "com.cobblemon:fabric:$cobblemon_version"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-$geckolib_version"
+    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-fabric:$asymmetricbattles_version"
+    modRuntimeOnly "com.necro.sos.encounters:sosencounters-fabric:$sosencounters_version"
+    include(modApi "me.shedaniel.cloth:cloth-config-fabric:$cloth_config_version")
 
     modImplementation "com.terraformersmc:modmenu:11.0.3"
-    modRuntimeOnly "maven.modrinth:jade:$rootProject.jade_version+fabric"
+    modRuntimeOnly "maven.modrinth:jade:$jade_version+fabric"
     // modRuntimeOnly "lol.bai:badpackets:fabric-$rootProject.badpackets_version"
-    modCompileOnly "mcp.mobius.waila:wthit:fabric-$rootProject.wthit_version"
+    modCompileOnly "mcp.mobius.waila:wthit:fabric-$wthit_version"
 
     modCompileOnly "curse.maven:cobbledollars-859232:6604561"
     modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:8876927"
@@ -86,14 +86,14 @@ dependencies {
 
 processResources {
     var replaceProperties = [
-        display_name: rootProject.display_name,
-        description: rootProject.mod_description,
-        archives_name: rootProject.archives_name,
+        display_name: display_name,
+        description: mod_description,
+        archives_name: archives_name,
         version: project.version,
-        minecraft_version: rootProject.minecraft_version,
-        cobblemon_version: rootProject.cobblemon_dependency,
-        geckolib_version: rootProject.geckolib_dependency,
-        asymmetricbattles_version: rootProject.asymmetricbattles_dependency
+        minecraft_version: minecraft_version,
+        cobblemon_version: cobblemon_dependency,
+        geckolib_version: geckolib_dependency,
+        asymmetricbattles_version: asymmetricbattles_dependency
     ]
     inputs.properties replaceProperties
 
@@ -110,7 +110,7 @@ shadowJar {
 }
 
 remapJar {
-    atAccessWideners.add("${rootProject.archives_name}.accesswidener")
+    atAccessWideners.add("${archives_name}.accesswidener")
 
     input.set shadowJar.archiveFile
     dependsOn shadowJar

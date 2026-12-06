@@ -11,7 +11,6 @@ import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.events.RaidJoinEvent;
 import com.necro.raid.dens.common.events.UseItemOnRaidCrystalEvent;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
-import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
 import com.necro.raid.dens.common.raids.helpers.RaidHelper;
 import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
@@ -151,6 +150,10 @@ public class RaidCrystalBlock extends BaseEntityBlock {
             return false;
         }
         RaidRegion region = RaidRegionHelper.getRegion(blockEntity.getUuid());
+        if (region != null && region.isPlacing()) {
+            player.displayClientMessage(ComponentUtils.getSystemMessage("message.cobblemonraiddens.raid.is_generating"), true);
+            return false;
+        }
         if (region != null && blockEntity.isPlayerParticipating(player)) {
             RaidDenNetworkMessages.JOIN_RAID.accept((ServerPlayer) player, true);
             RaidUtils.teleportPlayerToRaid((ServerPlayer) player, player.getServer(), region);
@@ -215,11 +218,6 @@ public class RaidCrystalBlock extends BaseEntityBlock {
 
         RaidSession raid = RaidHelper.ACTIVE_RAIDS.get(blockEntity.getUuid());
         raid.addPlayer((ServerPlayer) player);
-        RaidUtils.teleportPlayerToRaid((ServerPlayer) player, player.getServer(), region);
-        blockEntity.syncAspects((ServerPlayer) player);
-        raid.start(player.getServer());
-        RaidInstance activeRaid = raid.getActive();
-        if (activeRaid != null) player.displayClientMessage(ComponentUtils.getSystemMessage(Component.translatable("message.cobblemonraiddens.raid.raid_start", activeRaid.getBossEntity().getDisplayName())), true);
         return true;
     }
 

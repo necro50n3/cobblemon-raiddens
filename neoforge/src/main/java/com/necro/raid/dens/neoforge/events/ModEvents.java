@@ -34,6 +34,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -119,7 +120,9 @@ public class ModEvents {
 
     @SubscribeEvent
     private static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (RaidUtils.cannotBreak(event.getPlayer(), (Level) event.getLevel())) event.setCanceled(true);
+        Level level = (Level) event.getLevel();
+        BlockEntity blockEntity = level.getBlockEntity(event.getPos());
+        if (!RaidUtils.canBreak(level, event.getPlayer(), event.getPos(), event.getState(), blockEntity)) event.setCanceled(true);
     }
 
     @SubscribeEvent

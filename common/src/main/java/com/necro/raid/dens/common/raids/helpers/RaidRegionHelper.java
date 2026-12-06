@@ -3,11 +3,14 @@ package com.necro.raid.dens.common.raids.helpers;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.data.dimension.RaidAllocation;
 import com.necro.raid.dens.common.data.dimension.RaidRegion;
+import com.necro.raid.dens.common.dimensions.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -55,7 +58,28 @@ public class RaidRegionHelper {
     public static void clearRegion(UUID raid, ServerLevel level) {
         Integer index = INDEX_MAP.remove(raid);
         if (index == null) return;
-        REGION_MAP.remove(index).clearRegion(level);
+        RaidRegion region = REGION_MAP.remove(index);
+        region.cancelPlacement();
+        region.clearRegion(level);
+    }
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel level = ModDimensions.getRaidDimension(server);
+        if (level == null) return;
+        for (RaidRegion region : new ArrayList<>(REGION_MAP.values())) {
+            if (region.isPlacing()) region.tick(level);
+        }
+    }
+
+    public static void cancelPlacingRegions(MinecraftServer server) {
+        ServerLevel level = ModDimensions.getRaidDimension(server);
+        if (level == null) return;
+        for (RaidRegion region : new ArrayList<>(REGION_MAP.values())) {
+            if (region.isPlacing()) {
+                region.cancelPlacement();
+                region.clearRegion(level);
+            }
+        }
     }
 
     private static BlockPos coordFromIndex(int index) {

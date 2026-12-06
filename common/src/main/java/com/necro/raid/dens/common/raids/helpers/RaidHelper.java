@@ -45,7 +45,7 @@ public class RaidHelper extends SavedData {
     }
 
     public static RequestHandler getRequest(ServerPlayer host) {
-        if (!REQUEST_QUEUE.containsKey(host.getUUID())) return null;
+        if (REQUEST_QUEUE.containsKey(host.getUUID())) return null;
         return REQUEST_QUEUE.get(host.getUUID());
     }
 
@@ -123,7 +123,10 @@ public class RaidHelper extends SavedData {
     }
 
     public static void onServerClose(MinecraftServer server) {
-        server.execute(RaidHelper::closeAllRaids);
+        server.execute(() -> {
+            closeAllRaids();
+            RaidRegionHelper.cancelPlacingRegions(server);
+        });
     }
 
     private static void closeAllRaids() {
@@ -145,6 +148,8 @@ public class RaidHelper extends SavedData {
 
         List<RaidSession> raids = new ArrayList<>(ACTIVE_RAIDS.values());
         raids.forEach(RaidSession::tick);
+
+        RaidRegionHelper.tick(server);
     }
 
     public static RaidHelper create() {
@@ -186,12 +191,13 @@ public class RaidHelper extends SavedData {
         ListTag raidSync = compoundTag.getList("raid_sync", Tag.TAG_COMPOUND);
         for (Tag t : raidSync) {
             CompoundTag entry = (CompoundTag) t;
-            String raid = entry.getString("uuid");
-            if (raid.isEmpty() || entry.getString("boss").isEmpty()) continue;
-            ResourceLocation boss = ResourceLocation.parse(entry.getString("boss"));
+            String uuid = entry.getString("uuid");
+            String boss = entry.getString("boss");
+            if (uuid.isEmpty() || boss.isEmpty()) continue;
+            ResourceLocation bossLocation = ResourceLocation.parse(boss);
             RaidSyncContext context = RaidSyncContext.load(entry.getCompound("context"));
 
-            data.RAID_SYNC.computeIfAbsent(UUID.fromString(raid), uuid -> new HashMap<>()).put(boss, context);
+            data.RAID_SYNC.computeIfAbsent(UUID.fromString(uuid), uuid2 -> new HashMap<>()).put(bossLocation, context);
         }
 
         REWARD_QUEUE.clear();
@@ -257,7 +263,6 @@ public class RaidHelper extends SavedData {
             rewardQueueTag.add(handler.serialize(provider));
         }
         compoundTag.put("reward_queue", rewardQueueTag);
-
         compoundTag.put("global_reset", GLOBAL_RESET.save(new CompoundTag()));
 
         return compoundTag;

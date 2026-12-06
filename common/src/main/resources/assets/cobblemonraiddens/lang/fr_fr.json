@@ -129,6 +129,7 @@
     "message.cobblemonraiddens.raid.forbidden_move": "%s ne peut pas être sélectionné lors d’un raid.",
     "message.cobblemonraiddens.raid.forbidden_pokemon": "Vous ne pouvez pas utiliser %s lors des raids.",
     "message.cobblemonraiddens.raid.has_fainted": "Vous êtes déjà K.O. !",
+
     "message.cobblemonraiddens.raid.is_not_active": "L’antre de raid n’est pas active actuellement.",
     "message.cobblemonraiddens.raid.lobby_is_full": "Ce salon est déjà complet !",
     "message.cobblemonraiddens.raid.no_host": "L’hôte n’a pas pu être contacté…",

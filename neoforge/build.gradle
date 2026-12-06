@@ -42,19 +42,19 @@ repositories {
 }
 
 dependencies {
-    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
-    modImplementation "com.cobblemon:neoforge:$rootProject.cobblemon_version"
-    forgeRuntimeLibrary("thedarkcolour:kotlinforforge-neoforge:$rootProject.kotlin_for_forge_version") {
+    neoForge "net.neoforged:neoforge:$neoforge_version"
+    modImplementation "com.cobblemon:neoforge:$cobblemon_version"
+    forgeRuntimeLibrary("thedarkcolour:kotlinforforge-neoforge:$kotlin_for_forge_version") {
         exclude group: "net.neoforged.fancymodloader", module: "loader"
     }
-    modImplementation "software.bernie.geckolib:geckolib-neoforge-$rootProject.geckolib_version"
-    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-neoforge:$rootProject.asymmetricbattles_version"
-    modRuntimeOnly "com.necro.sos.encounters:sosencounters-neoforge:$rootProject.sosencounters_version"
-    include(modApi "me.shedaniel.cloth:cloth-config-neoforge:$rootProject.cloth_config_version")
+    modImplementation "software.bernie.geckolib:geckolib-neoforge-$geckolib_version"
+    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-neoforge:$asymmetricbattles_version"
+    modRuntimeOnly "com.necro.sos.encounters:sosencounters-neoforge:$sosencounters_version"
+    include(modApi "me.shedaniel.cloth:cloth-config-neoforge:$cloth_config_version")
 
-    modRuntimeOnly "maven.modrinth:jade:$rootProject.jade_version+neoforge"
+    modRuntimeOnly "maven.modrinth:jade:$jade_version+neoforge"
     // modRuntimeOnly "lol.bai:badpackets:neo-$rootProject.badpackets_version"
-    modCompileOnly "mcp.mobius.waila:wthit:neo-$rootProject.wthit_version"
+    modCompileOnly "mcp.mobius.waila:wthit:neo-$wthit_version"
 
     modCompileOnly "curse.maven:cobbledollars-859232:6604564"
     modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:8876921"
@@ -91,15 +91,15 @@ dependencies {
 
 processResources {
     var replaceProperties = [
-        display_name: rootProject.display_name,
-        description: rootProject.mod_description,
-        archives_name: rootProject.archives_name,
+        display_name: display_name,
+        description: mod_description,
+        archives_name: archives_name,
         version: project.version,
-        minecraft_version: rootProject.minecraft_version,
-        cobblemon_version: rootProject.cobblemon_dependency,
-        geckolib_version: rootProject.geckolib_dependency,
-        asymmetricbattles_version: rootProject.asymmetricbattles_dependency,
-        neoforge_version: rootProject.neoforge_version
+        minecraft_version: minecraft_version,
+        cobblemon_version: cobblemon_dependency,
+        geckolib_version: geckolib_dependency,
+        asymmetricbattles_version: asymmetricbattles_dependency,
+        neoforge_version: neoforge_version
     ]
     inputs.properties replaceProperties
 
@@ -108,7 +108,7 @@ processResources {
     }
 
     filesMatching('pack.mcmeta') {
-        expand  display_name: rootProject.display_name
+        expand  display_name: display_name
     }
 }
 
@@ -121,7 +121,7 @@ shadowJar {
 }
 
 remapJar {
-    atAccessWideners.add("${rootProject.archives_name}.accesswidener")
+    atAccessWideners.add("${archives_name}.accesswidener")
 
     input.set shadowJar.archiveFile
     dependsOn shadowJar

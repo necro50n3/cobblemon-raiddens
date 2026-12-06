@@ -8,12 +8,12 @@ plugins {
 }
 
 architectury {
-    minecraft = project.minecraft_version
+    minecraft = minecraft_version
 }
 
 allprojects {
-    group = rootProject.maven_group
-    version = rootProject.mod_version
+    group = maven_group
+    version = mod_version
 }
 
 Properties dotenv = new Properties()
@@ -42,7 +42,7 @@ subprojects {
     }
 
     base {
-        archivesName = "$rootProject.archives_name-$project.name"
+        archivesName = "$archives_name-$project.name"
     }
 
     repositories {
@@ -74,7 +74,7 @@ subprojects {
     }
 
     dependencies {
-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
+        minecraft "net.minecraft:minecraft:$minecraft_version"
         mappings loom.officialMojangMappings()
     }
 
@@ -87,9 +87,9 @@ subprojects {
     publishing {
         publications {
             create("mavenJava", MavenPublication) {
-                groupId = rootProject.maven_group
-                artifactId = "${rootProject.archives_name}-${project.name}"
-                version = rootProject.mod_version
+                groupId = maven_group
+                artifactId = "${archives_name}-${project.name}"
+                version = mod_version
                 from components["java"]
 
                 pom.withXml {
@@ -99,9 +99,9 @@ subprojects {
             }
 
             create("mavenJavaSnapshot", MavenPublication) {
-                groupId = rootProject.maven_group
-                artifactId = "${rootProject.archives_name}-${project.name}"
-                version = "${rootProject.mod_version}-SNAPSHOT"
+                groupId = maven_group
+                artifactId = "${archives_name}-${project.name}"
+                version = "${mod_version}-SNAPSHOT"
                 from components["java"]
 
                 pom.withXml {

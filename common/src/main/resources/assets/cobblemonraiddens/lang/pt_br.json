@@ -130,6 +130,7 @@
     "message.cobblemonraiddens.raid.forbidden_move": "%s não pode ser selecionado em uma batalha de invasão.",
     "message.cobblemonraiddens.raid.forbidden_pokemon": "Você não pode usar %s em batalhas de invasão.",
     "message.cobblemonraiddens.raid.has_fainted": "Você já desmaiou!",
+
     "message.cobblemonraiddens.raid.is_not_active": "A toca de invasão não está ativa no momento.",
     "message.cobblemonraiddens.raid.lobby_is_full": "Este lobby já está cheio!",
     "message.cobblemonraiddens.raid.no_host": "O anfitrião não pôde ser alcançado...",

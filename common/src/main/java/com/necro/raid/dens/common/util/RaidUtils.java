@@ -165,7 +165,10 @@ public class RaidUtils {
     @SuppressWarnings("unused")
     public static boolean canBreak(Level level, Player player, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
         if (RaidUtils.cannotBreak(player, level)) return false;
-        else return !(blockEntity instanceof RaidCrystalBlockEntity raidCrystal) || raidCrystal.getPlayerCount() == 0;
+        if (!(blockEntity instanceof RaidCrystalBlockEntity raidCrystal)) return true;
+        else if (raidCrystal.getPlayerCount() > 0) return false;
+        RaidRegion region = RaidRegionHelper.getRegion(raidCrystal.getUuid());
+        return region == null || !region.isPlacing();
     }
 
     public static InteractionResult canPlace(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {

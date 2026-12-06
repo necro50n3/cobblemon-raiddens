@@ -46,6 +46,7 @@
         "showdown.MoveActionResponseMixin",
         "showdown.MoveInstructionMixin",
         "showdown.TransformEffectMixin",
+        "structure.StructureTemplateAccessor",
         "tags.TagEntryMixin"
     ],
     "injectors": {

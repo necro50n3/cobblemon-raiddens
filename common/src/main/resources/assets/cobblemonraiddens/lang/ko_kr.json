@@ -130,6 +130,7 @@
   "message.cobblemonraiddens.raid.forbidden_move": "%s 기술은 레이드배틀에서 선택할 수 없습니다.",
   "message.cobblemonraiddens.raid.forbidden_pokemon": "레이드배틀에서는 %s을(를) 사용할 수 없습니다.",
   "message.cobblemonraiddens.raid.has_fainted": "이미 기절했습니다!",
+
   "message.cobblemonraiddens.raid.is_not_active": "현재 이 레이드 굴은 활성화되어 있지 않습니다.",
   "message.cobblemonraiddens.raid.lobby_is_full": "이 로비는 이미 가득 찼습니다!",
   "message.cobblemonraiddens.raid.no_host": "호스트에게 연결할 수 없습니다...",

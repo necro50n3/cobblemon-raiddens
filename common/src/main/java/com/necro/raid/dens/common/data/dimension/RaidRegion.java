@@ -2,6 +2,7 @@ package com.necro.raid.dens.common.data.dimension;
 
 import com.necro.raid.dens.common.blocks.ModBlocks;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
+import com.necro.raid.dens.common.mixins.structure.StructureTemplateAccessor;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.IRaidTeleporter;
 import com.necro.raid.dens.common.util.RaidUtils;
@@ -12,28 +13,42 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class RaidRegion {
     private static final int RADIUS = 128;
+    private static final long MAX_PROCESSING_TIME = 10_000_000L;
 
     private final BlockPos centre;
     private final AABB bound;
     private ResourceLocation structure;
+
+    private StructureTemplate template;
+    private StructurePlaceSettings settings;
+    private List<StructureBlockInfo> pendingBlocks;
+    private int currentIndex;
+    private boolean placing;
+    private Runnable finish;
 
     public RaidRegion(BlockPos centre, ResourceLocation structure) {
         this.centre = centre;
@@ -112,26 +127,74 @@ public class RaidRegion {
         }
     }
 
-    public void placeStructure(ServerLevel level) {
+    public void startPlacement(ServerLevel level, Runnable finish) {
         StructureTemplateManager manager = level.getServer().getStructureManager();
-        StructureTemplate template = manager.get(this.structure).orElseGet(() -> {
+        this.template = manager.get(this.structure).orElseGet(() -> {
             this.structure = CustomRaidRegistries.RAID_DEN_REGISTRY.defaultKey();
             return manager.getOrCreate(this.structure);
         });
 
-        StructurePlaceSettings settings = new StructurePlaceSettings();
-        settings.clearProcessors();
-        settings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-        settings.setKnownShape(true);
-        settings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        this.settings = new StructurePlaceSettings();
+        this.settings.clearProcessors();
+        this.settings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        this.settings.setKnownShape(true);
+        this.settings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        this.settings.setIgnoreEntities(true);
 
-        BlockPos offset = this.getOffset();
-        template.placeInWorld(level, offset, offset, settings, level.getRandom(), 2);
+        BlockPos placeOffset = this.getOffset();
+        List<StructureTemplate.Palette> palettes = ((StructureTemplateAccessor) this.template).getPalettes();
+        List<StructureBlockInfo> blocks = this.settings.getRandomPalette(palettes, placeOffset).blocks();
+        this.pendingBlocks = StructureTemplate.processBlockInfos(level, placeOffset, placeOffset, this.settings, blocks);
+        this.currentIndex = 0;
+        this.placing = true;
+        this.finish = finish;
+    }
+
+    public void cancelPlacement() {
+        this.placing = false;
+        this.finish = null;
+        this.pendingBlocks = null;
+        this.template = null;
+        this.settings = null;
+    }
+
+    public boolean tick(ServerLevel level) {
+        if (!this.placing) return false;
+
+        long deadline = System.nanoTime() + MAX_PROCESSING_TIME;
+        int placed = 0;
+        while (this.currentIndex < this.pendingBlocks.size() && (placed == 0 || System.nanoTime() < deadline)) {
+            StructureBlockInfo info = this.pendingBlocks.get(this.currentIndex++);
+            BlockPos pos = info.pos();
+            BlockState state = info.state().mirror(this.settings.getMirror()).rotate(this.settings.getRotation());
+            if (info.nbt() != null) {
+                Clearable.tryClear(level.getBlockEntity(pos));
+                level.setBlock(pos, Blocks.BARRIER.defaultBlockState(), 20);
+            }
+            if (level.setBlock(pos, state, 2) && info.nbt() != null) {
+                BlockEntity blockEntity = level.getBlockEntity(pos);
+                if (blockEntity == null) continue;
+                if (blockEntity instanceof RandomizableContainer) info.nbt().putLong("LootTableSeed", level.getRandom().nextLong());
+                blockEntity.loadWithComponents(info.nbt(), level.registryAccess());
+            }
+            placed++;
+        }
+
+        if (this.currentIndex < this.pendingBlocks.size()) return false;
+
+        this.placing = false;
+        this.pendingBlocks = null;
+        this.template = null;
+        this.settings = null;
 
         level.setBlock(this.centre(), ModBlocks.RAID_HOME_BLOCK.value().defaultBlockState(), 2);
-
         ChunkPos chunkPos = new ChunkPos(this.centre());
         level.getChunkSource().addRegionTicket(TicketType.FORCED, chunkPos, 1, chunkPos);
+
+        Runnable finish = this.finish;
+        this.finish = null;
+        if (finish != null) finish.run();
+        return true;
     }
 
     public void addRegionTicket(ServerLevel level) {
@@ -142,5 +205,9 @@ public class RaidRegion {
     public void removeRegionTicket(ServerLevel level) {
         ChunkPos chunkPos = new ChunkPos(this.centre());
         level.getChunkSource().removeRegionTicket(TicketType.FORCED, chunkPos, 1, chunkPos);
+    }
+
+    public boolean isPlacing() {
+        return this.placing;
     }
 }

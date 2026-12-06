@@ -54,14 +54,14 @@ repositories {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
-    modImplementation "net.fabricmc:fabric-language-kotlin:$rootProject.fabric_kotlin"
-    modImplementation "com.cobblemon:fabric:$rootProject.cobblemon_version"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-$rootProject.geckolib_version"
-    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-fabric:$rootProject.asymmetricbattles_version"
-    include(modApi "me.shedaniel.cloth:cloth-config-fabric:$rootProject.cloth_config_version")
-    modCompileOnly "mcp.mobius.waila:wthit:fabric-$rootProject.wthit_version"
+    modImplementation "net.fabricmc:fabric-loader:$fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$fabric_api_version"
+    modImplementation "net.fabricmc:fabric-language-kotlin:$fabric_kotlin"
+    modImplementation "com.cobblemon:fabric:$cobblemon_version"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-$geckolib_version"
+    modImplementation "com.necro.asymmetric.battles:asymmetricbattles-fabric:$asymmetricbattles_version"
+    include(modApi "me.shedaniel.cloth:cloth-config-fabric:$cloth_config_version")
+    modCompileOnly "mcp.mobius.waila:wthit:fabric-$wthit_version"
     modRuntimeOnly "io.wispforest:accessories-fabric:1.1.0-beta.52+1.21.1"
     modImplementation "curse.maven:cobblemon-mega-showdown-1189523:9343426"
     modRuntimeOnly "maven.modrinth:supermartijn642s-config-lib:1.1.8-fabric-mc1.21"
@@ -73,12 +73,12 @@ dependencies {
 
 processResources {
     var replaceProperties = [
-        display_name: rootProject.display_name,
-        description: rootProject.mod_description,
-        archives_name: rootProject.archives_name,
+        display_name: display_name,
+        description: mod_description,
+        archives_name: archives_name,
         version: project.version,
-        minecraft_version: rootProject.minecraft_version,
-        cobblemon_version: rootProject.cobblemon_dependency
+        minecraft_version: minecraft_version,
+        cobblemon_version: cobblemon_dependency
     ]
     inputs.properties replaceProperties
 

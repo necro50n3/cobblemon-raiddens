@@ -1,9 +1,9 @@
 architectury {
-    common rootProject.enabled_platforms.split(',')
+    common enabled_platforms.split(',')
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/${rootProject.archives_name}.accesswidener")
+    accessWidenerPath = file("src/main/resources/${archives_name}.accesswidener")
 }
 
 repositories {
@@ -24,16 +24,16 @@ repositories {
 }
 
 dependencies {
-    modCompileOnly "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
-    modCompileOnly "com.cobblemon:mod:$rootProject.cobblemon_version"
-    modCompileOnly "software.bernie.geckolib:geckolib-common-$rootProject.geckolib_version"
-    modCompileOnly "com.necro.asymmetric.battles:asymmetricbattles-common:$rootProject.asymmetricbattles_version"
+    modCompileOnly "net.fabricmc:fabric-loader:$fabric_loader_version"
+    modCompileOnly "com.cobblemon:mod:$cobblemon_version"
+    modCompileOnly "software.bernie.geckolib:geckolib-common-$geckolib_version"
+    modCompileOnly "com.necro.asymmetric.battles:asymmetricbattles-common:$asymmetricbattles_version"
     modApi "com.bedrockk:molang:1.1.20"
     modCompileOnly(libs.graal.core)
 
     modCompileOnly "com.terraformersmc:modmenu:11.0.3"
-    modCompileOnly "maven.modrinth:jade:$rootProject.jade_version+neoforge"
-    modCompileOnly "mcp.mobius.waila:wthit-api:mojmap-$rootProject.wthit_version"
+    modCompileOnly "maven.modrinth:jade:$jade_version+neoforge"
+    modCompileOnly "mcp.mobius.waila:wthit-api:mojmap-$wthit_version"
     modCompileOnly "curse.maven:irisshaders-455508:6213635"
 
     modCompileOnly(files "libs/CobblemonSizeVariationFabric-1.4.0+1.7.0.jar")
@@ -56,7 +56,7 @@ dependencies {
 
     compileOnly "dev.emi:emi-xplat-mojmap:1.1.22+1.21.1:api"
 
-    modApi "me.shedaniel.cloth:cloth-config:$rootProject.cloth_config_version"
+    modApi "me.shedaniel.cloth:cloth-config:$cloth_config_version"
 }
 
 sourceSets {
