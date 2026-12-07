@@ -1,8 +1,11 @@
 package com.necro.raid.dens.common.data.dimension;
 
 import com.necro.raid.dens.common.blocks.ModBlocks;
+import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.compat.scalablelux.RaidDensScalableLuxCompat;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.mixins.structure.StructureTemplateAccessor;
+import com.necro.raid.dens.common.mixins.structure.ThreadedLevelLightEngineAccessor;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.IRaidTeleporter;
 import com.necro.raid.dens.common.util.RaidUtils;
@@ -12,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.RandomizableContainer;
@@ -26,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;
@@ -88,16 +93,18 @@ public class RaidRegion {
         int minZ = this.centre.getZ() - RADIUS;
         int maxZ = this.centre.getZ() + RADIUS;
 
-        int chunkMinX = minX >> 4;
-        int chunkMaxX = maxX >> 4;
-        int chunkMinZ = minZ >> 4;
-        int chunkMaxZ = maxZ >> 4;
+        int chunkMinX = (minX >> 4) - 1;
+        int chunkMaxX = (maxX >> 4) + 1;
+        int chunkMinZ = (minZ >> 4) - 1;
+        int chunkMaxZ = (maxZ >> 4) + 1;
 
         level.getEntitiesOfClass(ServerPlayer.class, this.bound()).forEach(player -> ((IRaidTeleporter) player).crd_returnHome());
 
         for (Entity e : level.getEntitiesOfClass(Entity.class, this.bound())) {
             if (e != null && !(e instanceof Player)) e.discard();
         }
+
+        LevelLightEngine lightEngine = level.getChunkSource().getLightEngine();
 
         for (int cx = chunkMinX; cx <= chunkMaxX; cx++) {
             for (int cz = chunkMinZ; cz <= chunkMaxZ; cz++) {
@@ -108,19 +115,20 @@ public class RaidRegion {
                 LevelChunkSection[] sections = chunk.getSections();
                 for (int i = 0; i < sections.length; i++) {
                     LevelChunkSection section = sections[i];
-                    if (section == null) continue;
-
-                    if (!section.hasOnlyAir()) {
+                    if (section != null) {
                         Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
                         chunk.getSections()[i] = new LevelChunkSection(
                             new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES),
                             new PalettedContainer<>(registry.asHolderIdMap(), registry.getHolderOrThrow(ModDimensions.RAID_DIM_BIOME), PalettedContainer.Strategy.SECTION_BIOMES)
                         );
-                        section.recalcBlockCounts();
+                        chunk.getSections()[i].recalcBlockCounts();
                     }
+
                 }
+
+                if (ModCompat.SCALABLE_LUX.isLoaded()) RaidDensScalableLuxCompat.runLightUpdates(lightEngine, chunk, sections.length);
+                else if (lightEngine instanceof ThreadedLevelLightEngine) ((ThreadedLevelLightEngineAccessor) lightEngine).updateRaidDenChunkStatus(chunk.getPos());
                 chunk.initializeLightSources();
-                level.getChunkSource().getLightEngine().lightChunk(chunk, false);
                 chunk.setUnsaved(true);
             }
         }

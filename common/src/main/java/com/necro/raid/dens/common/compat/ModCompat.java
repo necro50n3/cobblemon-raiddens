@@ -14,7 +14,8 @@ public enum ModCompat {
     SHADOWED_HEARTS("shadowedhearts"),
     CREATE("create"),
     MEKANISM("mekanism"),
-    SOS_ENCOUNTERS("sosencounters");
+    SOS_ENCOUNTERS("sosencounters"),
+    SCALABLE_LUX("scalablelux");
 
     private static Function2<String, String, Integer> VERSION_COMPARATOR = null;
 

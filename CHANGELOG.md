@@ -4,7 +4,8 @@
   - Raid dens will not generate in chunks that already contain a raid den.
 - Optimised raid den structure generation to generate across multiple ticks.
 - Fixed a translation key.
-- Fixed raid bosses spawning facing the incorrect direction for a tick.
+- Fixed various issues related to lighting in the raid dimension.
+- Fixed an issue with raid bosses spawning facing the incorrect direction for a tick.
 - Fixed an issue with raids cancelling when certain items are used on a raid crystal.
 - Fixed an issue with boss additions disabling raid adventures.
 - Fixed an issue with spectating raid battles (cr: xIGBClutchIx).

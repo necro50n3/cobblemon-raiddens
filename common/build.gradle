@@ -35,6 +35,7 @@ dependencies {
     modCompileOnly "maven.modrinth:jade:$jade_version+neoforge"
     modCompileOnly "mcp.mobius.waila:wthit-api:mojmap-$wthit_version"
     modCompileOnly "curse.maven:irisshaders-455508:6213635"
+    modCompileOnly "curse.maven:scalablelux-1055925:6952368"
 
     modCompileOnly(files "libs/CobblemonSizeVariationFabric-1.4.0+1.7.0.jar")
     modCompileOnly "curse.maven:cobbledollars-859232:6604561"
