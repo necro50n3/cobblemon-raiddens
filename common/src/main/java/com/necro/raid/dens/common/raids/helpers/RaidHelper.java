@@ -45,7 +45,6 @@ public class RaidHelper extends SavedData {
     }
 
     public static RequestHandler getRequest(ServerPlayer host) {
-        if (REQUEST_QUEUE.containsKey(host.getUUID())) return null;
         return REQUEST_QUEUE.get(host.getUUID());
     }
 

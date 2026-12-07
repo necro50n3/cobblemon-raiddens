@@ -10,6 +10,7 @@ import com.necro.raid.dens.common.data.raid.RaidSyncContext;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.events.RaidEndEvent;
 import com.necro.raid.dens.common.events.RaidEvents;
+import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.adventure.AdventureNode;
 import com.necro.raid.dens.common.raids.adventure.BossNode;
@@ -157,7 +158,12 @@ public class RaidSession {
         this.activePlayers.add(player);
         this.playerLives.putIfAbsent(player.getUUID(), this.boss().getLives());
         this.damageTracker.put(player.getUUID(), new DamageRecord(0F, 0F));
-        if (this.activeRaid != null) this.activeRaid.addPlayer(player);
+        if (this.activeRaid != null) {
+            this.activeRaid.addPlayer(player);
+            if (this.activeRaid.getBossEntity().getPokemon().getAbility().getName().equalsIgnoreCase("imposter")) {
+                RaidDenNetworkMessages.RAID_ASPECT.accept(player, this.activeRaid.getBossEntity());
+            }
+        }
         if (this.currentNode() != null) this.currentNode().onPlayerJoin(player, this);
     }
 

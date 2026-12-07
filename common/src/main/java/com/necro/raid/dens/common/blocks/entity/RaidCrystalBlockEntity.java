@@ -1,6 +1,5 @@
 package com.necro.raid.dens.common.blocks.entity;
 
-import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.CobblemonRaidDensClient;
 import com.necro.raid.dens.common.blocks.block.RaidCrystalBlock;
@@ -11,7 +10,6 @@ import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.events.RaidDenSpawnEvent;
 import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.events.SetRaidEvent;
-import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.raids.*;
 import com.necro.raid.dens.common.raids.helpers.RaidHelper;
 import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
@@ -239,19 +237,12 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
             this.setRaidBoss(null, 0);
             return false;
         }
-        region.startPlacement(level, () -> this.finishRaidStart(playerId));
 
         RaidSession raid = new RaidSession(playerId, this.getUuid(), boss);
-        raid.start(level.getServer());
         if (raid.isFinished()) return false;
         RaidHelper.ACTIVE_RAIDS.put(this.getUuid(), raid);
 
-        if (raid.isAdventure() || raid.getActive() == null) return true;
-        PokemonEntity bossEntity = raid.getActive().getBossEntity();
-
-        if (bossEntity.getPokemon().getAbility().getName().equalsIgnoreCase("imposter")) {
-            this.setAspectSync(player -> RaidDenNetworkMessages.RAID_ASPECT.accept(player, bossEntity));
-        }
+        region.startPlacement(level, () -> this.finishRaidStart(playerId));
         this.setChanged();
         return true;
     }
@@ -269,7 +260,12 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
 
         RaidSession raid = RaidHelper.ACTIVE_RAIDS.get(this.getUuid());
         RaidRegion region = RaidRegionHelper.getRegion(this.getUuid());
-        if (raid == null || region == null) return;
+        if (raid == null || region == null) {
+            ServerLevel raidLevel = ModDimensions.getRaidDimension(level.getServer());
+            if (raidLevel != null) RaidHelper.closeRaid(this.getUuid(), RaidState.CANCELLED, raidLevel);
+            this.closeRaid();
+            return;
+        }
 
         RaidUtils.teleportPlayerToRaid(host, level.getServer(), region);
         this.syncAspects(host);
