@@ -259,6 +259,7 @@ public class RaidSession {
         if (server == null) return;
         if (this.currentNode() != null && !this.currentNode().isCompleted()) return;
 
+        this.runQueue.clear();
         while (true) {
             this.currentNodeIndex++;
             if (this.currentNodeIndex >= this.nodes().size()) {
@@ -283,18 +284,13 @@ public class RaidSession {
     }
 
     public void tick() {
-        if (this.isFinished()) return;
+        if (this.isFinished() || !this.started) return;
 
         try { this.runQueue.removeIf(RaidRunnable::tick); }
         catch (ConcurrentModificationException ignored) {}
 
         MinecraftServer server = this.getServer();
         if (server == null) return;
-
-        if (!this.started) {
-            this.start(server);
-            return;
-        }
 
         if (this.activeRaid != null) {
             this.activeRaid.tick();

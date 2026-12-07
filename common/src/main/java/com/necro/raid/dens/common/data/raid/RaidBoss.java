@@ -185,7 +185,7 @@ public class RaidBoss {
         this.forceDynamax = null;
         this.music = null;
         this.noAi = null;
-        this.nodes = new ArrayList<>();
+        this.nodes = null;
 
         this.maxPlayers = null;
         this.maxClears = null;
@@ -778,7 +778,7 @@ public class RaidBoss {
     }
 
     public void setNodes(List<AdventureNode> nodes) {
-        this.nodes = nodes;
+        this.nodes = new ArrayList<>(nodes);
     }
 
     public void setMarks(List<String> marks) {
