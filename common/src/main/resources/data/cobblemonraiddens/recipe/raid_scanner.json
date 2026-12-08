@@ -1,0 +1,23 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " @ ",
+        "#$#",
+        "###"
+    ],
+    "key": {
+        "@": {
+            "item": "cobblemonraiddens:raidite"
+        },
+        "#": {
+            "tag": "minecraft:iron_ingot"
+        },
+        "$": {
+            "item": "minecraft:redstone_dust"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "cobblemonraiddens:raidgear"
+    }
+}

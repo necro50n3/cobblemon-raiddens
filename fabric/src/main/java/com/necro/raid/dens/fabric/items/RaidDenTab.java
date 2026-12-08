@@ -29,6 +29,8 @@ public class RaidDenTab {
                 entries.accept(ModBlocks.DEEPSLATE_RAIDITE_ORE.value());
                 entries.accept(ModItems.RAIDITE.value());
                 entries.accept(ModItems.WISHING_PIECE.value());
+                entries.accept(ModItems.RAID_FLARE.value());
+                entries.accept(ModItems.RAID_SCANNER.value());
             }).build()
     );
 

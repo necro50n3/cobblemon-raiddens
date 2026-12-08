@@ -19,5 +19,7 @@ public class NeoForgeItems {
         ModItems.CATCHING_CHARM = ITEMS.register("catching_charm", CatchingCharmItem::new);
         ModItems.RAIDITE = ITEMS.register("raidite", () -> new Item(new Item.Properties()));
         ModItems.WISHING_PIECE = ITEMS.register("wishing_piece", WishingPieceItem::new);
+        ModItems.RAID_FLARE = ITEMS.register("raid_flare", RaidFlareItem::new);
+        ModItems.RAID_SCANNER = ITEMS.register("raid_scanner", RaidScannerItem::new);
     }
 }

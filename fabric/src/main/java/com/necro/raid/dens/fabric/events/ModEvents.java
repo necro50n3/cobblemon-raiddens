@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.necro.raid.dens.common.client.gui.RaidDenGuiManager;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
+import com.necro.raid.dens.common.items.ModItems;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -15,8 +16,11 @@ import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.showdown.events.RaidEvents;
 import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
 import com.necro.raid.dens.common.worldgen.DataAttacher;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 
 @SuppressWarnings("unused")
@@ -91,5 +96,10 @@ public class ModEvents {
         if (session == null || session.canUseHealingItems((ServerPlayer) player)) return InteractionResultHolder.pass(stack);
         player.displayClientMessage(Component.translatable("cobblemon.battle.bagitem.cannot"), true);
         return InteractionResultHolder.fail(stack);
+    }
+
+    public static TriState onEnchanting(Holder<Enchantment> enchantment, ItemStack target, EnchantingContext enchantingContext) {
+        if (target.is(ModItems.RAID_SCANNER)) return TriState.FALSE;
+        return TriState.DEFAULT;
     }
 }

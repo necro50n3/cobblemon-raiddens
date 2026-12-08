@@ -12,4 +12,6 @@ public class ModItems {
     public static Holder<Item> CATCHING_CHARM;
     public static Holder<Item> RAIDITE;
     public static Holder<Item> WISHING_PIECE;
+    public static Holder<Item> RAID_FLARE;
+    public static Holder<Item> RAID_SCANNER;
 }

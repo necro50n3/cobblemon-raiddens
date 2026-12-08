@@ -20,6 +20,8 @@ public class FabricItems {
         ModItems.CATCHING_CHARM = registerItem("catching_charm", new CatchingCharmItem());
         ModItems.RAIDITE = registerItem("raidite", new Item(new Item.Properties()));
         ModItems.WISHING_PIECE = registerItem("wishing_piece", new WishingPieceItem());
+        ModItems.RAID_FLARE = registerItem("raid_flare", new RaidFlareItem());
+        ModItems.RAID_SCANNER = registerItem("raid_scanner", new RaidScannerItem());
     }
 
     private static Holder<Item> registerItem(String name, Item item) {

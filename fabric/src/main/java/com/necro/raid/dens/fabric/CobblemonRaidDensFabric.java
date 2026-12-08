@@ -38,6 +38,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
@@ -105,6 +106,7 @@ public class CobblemonRaidDensFabric implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.register(RaidUtils::canBreak);
         UseBlockCallback.EVENT.register(RaidUtils::canPlace);
         UseItemCallback.EVENT.register(ModEvents::onUseItem);
+        EnchantmentEvents.ALLOW_ENCHANTING.register(ModEvents::onEnchanting);
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register(((player, joined) -> RaidDenNetworkMessages.SYNC_REGISTRY.accept(player)));
 
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, manager, success) -> {
