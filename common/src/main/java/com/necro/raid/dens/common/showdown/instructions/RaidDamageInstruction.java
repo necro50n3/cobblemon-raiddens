@@ -12,6 +12,7 @@ import com.cobblemon.mod.common.api.moves.animations.UsersProvider;
 import com.cobblemon.mod.common.api.pokemon.status.Status;
 import com.cobblemon.mod.common.api.pokemon.status.Statuses;
 import com.cobblemon.mod.common.battles.ShowdownInterpreter;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.dispatch.*;
 import com.cobblemon.mod.common.battles.interpreter.instructions.MoveInstruction;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
@@ -164,7 +165,7 @@ public class RaidDamageInstruction implements ActionEffectInstruction {
 
             float damage = Float.parseFloat(damageStr);
 
-            ServerPlayer player = battle.getPlayers().getFirst();
+            ServerPlayer player = source != null && source.getActor() instanceof PlayerBattleActor playerActor ? playerActor.getEntity() : battle.getPlayers().getFirst();
             raidInstance.syncHealth(player, battle, damage);
 
             boolean causedFaint = raidInstance.getCurrentHealth() <= 0;

@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.battles.interpreter.Effect;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.data.ShowdownIdentifiable;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.dispatch.InterpreterInstruction;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.util.LocalizationUtilsKt;
@@ -33,7 +34,8 @@ public record RaidHealInstruction(BattleActor actor, BattleMessage publicMessage
         Effect effect = this.privateMessage.effect("from");
 
         battle.dispatchWaiting(1f, () -> {
-            ServerPlayer player = battle.getPlayers().getFirst();
+            BattlePokemon source = this.privateMessage.battlePokemonFromOptional(battle, "of");
+            ServerPlayer player = source != null && source.getActor() instanceof PlayerBattleActor playerActor ? playerActor.getEntity() : battle.getPlayers().getFirst();
             raidInstance.syncHealth(player, battle, -healing);
 
             if (!this.privateMessage.hasOptionalArgument("silent")) {
