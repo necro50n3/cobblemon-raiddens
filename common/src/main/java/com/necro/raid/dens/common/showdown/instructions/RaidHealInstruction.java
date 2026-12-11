@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.stream.StreamSupport;
 
 public record RaidHealInstruction(BattleActor actor, BattleMessage publicMessage, BattleMessage privateMessage) implements InterpreterInstruction {
     @Override
@@ -35,7 +36,15 @@ public record RaidHealInstruction(BattleActor actor, BattleMessage publicMessage
 
         battle.dispatchWaiting(1f, () -> {
             BattlePokemon source = this.privateMessage.battlePokemonFromOptional(battle, "of");
-            ServerPlayer player = source != null && source.getActor() instanceof PlayerBattleActor playerActor ? playerActor.getEntity() : battle.getPlayers().getFirst();
+            ServerPlayer player;
+            if (source != null && source.getActor() instanceof PlayerBattleActor playerActor) {
+                player = playerActor.getEntity();
+            }
+            else {
+                BattleActor temp = StreamSupport.stream(battle.getActors().spliterator(), false).filter(p -> p instanceof PlayerBattleActor).findFirst().orElse(null);
+                if (temp != null) player = ((PlayerBattleActor) temp).getEntity();
+                else player = raidInstance.session().activePlayers().getFirst();
+            }
             raidInstance.syncHealth(player, battle, -healing);
 
             if (!this.privateMessage.hasOptionalArgument("silent")) {

@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.ai.StrongBattleAI;
 import com.cobblemon.mod.common.battles.dispatch.DispatchResultKt;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.item.battle.BagItem;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleApplyPassResponsePacket;
@@ -208,6 +209,41 @@ public class RaidInstance {
         this.session.activePlayers().forEach(p -> RaidDenNetworkMessages.RAID_HEALTH_BAR.accept(p, entityIds, true));
     }
 
+    public void addNPC(NPCEntity npc, PokemonBattle battle) {
+        if (this.boss.getMultiplayerHealthMulti() > 1.0F) this.applyHealthMulti();
+        this.playerMap.put(npc.getUUID(), new RaidPlayer(this.boss));
+
+        if (!this.battles.isEmpty() && this.boss.getMultiplayerHealthMulti() > 1.0F) {
+            this.playerJoin(npc.getName().getString());
+        }
+
+        if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID) {
+            ((IRaidBattle) battle).crd_setRaidSession(this.session);
+            this.battles.add(battle);
+            this.sendEvent(new StartRaidShowdownEvent(
+                this.battleState,
+                this.session().boss().getForceDynamax(),
+                this.session().boss().getFeature().equalsIgnoreCase("tera")
+            ), battle);
+            this.sendEvent(new ShowdownEvents.DoNothingShowdownEvent(), battle);
+        }
+        else {
+            int attacks = (int) Arrays.stream(battle.getSide1().getActors()).filter(actor -> !(actor instanceof DummyBattleActor)).count();
+            IntSpeciesFeature feature = this.bossEntity.getPokemon().getFeature("attacks_per_turn");
+            if (feature != null) {
+                feature.setValue(attacks);
+                this.bossEntity.getPokemon().markFeatureDirty(feature);
+                this.bossEntity.getPokemon().updateAspects();
+            }
+        }
+
+        this.runScripts(RaidTriggerType.JOIN, battle, this.battles::size);
+        if (this.raidState == RaidState.NOT_STARTED) this.raidState = RaidState.IN_PROGRESS;
+
+        List<Integer> entityIds = this.getEntityIds(this.battles);
+        this.session.activePlayers().forEach(p -> RaidDenNetworkMessages.RAID_HEALTH_BAR.accept(p, entityIds, true));
+    }
+
     private void applyHealthMulti() {
         float bonusHealth = this.initMaxHealth * (this.boss.getMultiplayerHealthMulti() - 1F) * this.session.activePlayers().size();
         float currentRatio = this.currentHealth / this.maxHealth;
@@ -311,8 +347,10 @@ public class RaidInstance {
 
     public void syncHealth(ServerPlayer player, PokemonBattle battle, float damage) {
         if (!this.session.activePlayers().contains(player) && ((IRaidBattle) battle).crd_isRaid()) this.session.addPlayerAndBattle(player, battle);
-        this.session().getDamageRecord(player).addDamage(damage);
-        this.runScripts(RaidTriggerType.DAMAGE, battle, () -> new Pair<>(this.session().getDamage(player), player.getUUID()));
+        if (damage > 0) {
+            this.session().getDamageRecord(player).addDamage(damage);
+            this.runScripts(RaidTriggerType.DAMAGE, battle, () -> new Pair<>(this.session().getDamage(player), player.getUUID()));
+        }
 
         this.currentHealth = Math.clamp(this.currentHealth - damage, 0F, this.maxHealth);
         this.battles.forEach(this::sendHealthPacket);
@@ -333,7 +371,7 @@ public class RaidInstance {
         else if (this.battles.stream().allMatch(battle -> battle.getPlayers().isEmpty())) return;
         List<PokemonBattle> battleCache = new ArrayList<>(this.battles);
         for (PokemonBattle battle : battleCache) {
-            if (!battle.getEnded()) battle.checkFlee();
+            if (!battle.getEnded() && battle.isPvW()) battle.checkFlee();
         }
     }
 
@@ -437,6 +475,10 @@ public class RaidInstance {
         if (!this.bossEntity.isRemoved()) {
             ((ServerLevel) this.bossEntity.level()).sendParticles(ParticleTypes.EXPLOSION, this.bossEntity.getX(), this.bossEntity.getY(), this.bossEntity.getZ(), 1, 1.0, 0.0, 0.0, 0.0);
             this.bossEntity.discard();
+        }
+
+        for (NPCEntity npc : this.session().activeNPCs()) {
+            if (!npc.isRemoved()) npc.discard();
         }
 
         if (this.bossEvent != null) this.bossEvent.removeAllPlayers();

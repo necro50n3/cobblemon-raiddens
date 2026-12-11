@@ -147,6 +147,10 @@
     "message.cobblemonraiddens.raid.raid_start": "Um poderoso %1$s apareceu!",
     "message.cobblemonraiddens.raid.rejected_request": "%s rejeitou seu pedido de entrada.",
     "message.cobblemonraiddens.raid.request_time_out": "O pedido de entrada expirou.",
+
+
+
+
     "message.cobblemonraiddens.raid_shard.not_fully_charged": "Você não reuniu energia de Invasão suficiente.",
     "message.cobblemonraiddens.reward.already_received_reward": "Você já reivindicou as recompensas.",
     "message.cobblemonraiddens.reward.failed_catch_rate": "O Pokémon se libertou!",

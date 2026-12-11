@@ -22,7 +22,7 @@ public class RecoverNode implements AdventureNode {
 
     @Override
     public void run(RaidSession adventure, MinecraftServer server) {
-        for (ServerPlayer player : adventure.getPlayers()) {
+        for (ServerPlayer player : adventure.activePlayers()) {
             if (player != null) PlayerExtensionsKt.party(player).heal();
         }
         this.completed = true;

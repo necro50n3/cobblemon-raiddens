@@ -64,10 +64,12 @@ public class RaidScannerItem extends Item {
         return false;
     }
 
+    @SuppressWarnings("unused")
     public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
         return false;
     }
 
+    @SuppressWarnings("unused")
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
         return false;
     }

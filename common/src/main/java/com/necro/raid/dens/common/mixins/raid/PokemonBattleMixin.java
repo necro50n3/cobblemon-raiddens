@@ -1,6 +1,9 @@
 package com.necro.raid.dens.common.mixins.raid;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
 import com.necro.raid.dens.common.raids.scripts.RaidTriggerType;
@@ -11,6 +14,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.stream.StreamSupport;
 
 @Mixin(PokemonBattle.class)
 public abstract class PokemonBattleMixin implements IRaidBattle {
@@ -23,8 +28,20 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Shadow
     public abstract void stop();
 
+    @Shadow
+    public abstract Iterable<BattleActor> getActors();
+
+    @Shadow
+    public abstract boolean getStarted();
+
+    @Shadow
+    private int ticks;
+
     @Unique
     private RaidSession crd_raidSession;
+
+    @Unique
+    private boolean crd_noPlayers;
 
     @Override
     public boolean crd_isRaid() {
@@ -56,6 +73,28 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
         if (session.isFinished() || raid == null || raid.isFinished()) {
             if (!this.getEnded()) this.stop();
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
+    private void crd_checkForInputDispatchInject(CallbackInfo ci) {
+        if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
+        if (this.crd_noPlayers || (this.crd_isRaid() && StreamSupport.stream(this.getActors().spliterator(), false).noneMatch(actor -> actor.getType() == ActorType.PLAYER))) {
+            this.crd_noPlayers = true;
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "tick", at = @At("RETURN"), remap = false)
+    private void tickInject(CallbackInfo ci) {
+        if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
+        if (!this.getStarted() || !this.crd_isRaid() || !this.crd_noPlayers) return;
+        if (this.ticks % 200 == 0) {
+            this.getActors().forEach(actor -> {
+                if (!actor.getResponses().isEmpty()) actor.writeShowdownResponse();
+                actor.getResponses().clear();
+                actor.setRequest(null);
+            });
         }
     }
 }

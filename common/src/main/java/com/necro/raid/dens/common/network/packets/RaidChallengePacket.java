@@ -117,7 +117,7 @@ public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId) 
                 .ifSuccessful(battle -> {
                     this.flagAsSeen(battle, pokemonEntity);
                     if (!raid.isPlayerIn(player)) raid.addPlayer(player);
-                    active.addBattle(player, battle);
+                    raid.addBattle(player, battle);
                     RaidEvents.RAID_BATTLE_START.emit(new RaidBattleStartEvent(player, active.boss(), battle));
 
                     if (pokemonEntity.getPokemon().getAbility().getName().equalsIgnoreCase("imposter")) {

@@ -60,4 +60,6 @@ public class RaidConfig implements ConfigData {
     public int wish_uses = 1;
     @Comment("Whether the Jade/WTHIT preview for Raid Crystals should obscure the Pokemon icon and name (Options: ALWAYS, UNREGISTERED, NEVER). Default: NEVER")
     public PreviewObscurer obscure = PreviewObscurer.NEVER;
+    @Comment("Whether Raid Flare's functionality is enabled. May cause incompatibility issues with some mods when used. Default: true")
+    public boolean enable_raid_flare = true;
 }

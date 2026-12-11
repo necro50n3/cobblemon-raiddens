@@ -2,6 +2,7 @@ package com.necro.raid.dens.common.raids;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.data.dimension.RaidRegion;
@@ -36,6 +37,7 @@ public class RaidSession {
     private final boolean isInDen;
 
     private final List<ServerPlayer> activePlayers;
+    private final List<NPCEntity> activeNPCs;
     private final Set<UUID> failedPlayers;
     private int sharedLives;
     private final Map<UUID, Integer> playerLives;
@@ -63,6 +65,7 @@ public class RaidSession {
         this.isInDen = isInDen;
 
         this.activePlayers = new ArrayList<>();
+        this.activeNPCs = new ArrayList<>();
         this.failedPlayers = new HashSet<>();
         this.sharedLives = this.boss.getLives();
         this.playerLives = new HashMap<>();
@@ -131,6 +134,10 @@ public class RaidSession {
         return this.activePlayers;
     }
 
+    public List<NPCEntity> activeNPCs() {
+        return this.activeNPCs;
+    }
+
     public Set<UUID> failedPlayers() {
         return this.failedPlayers;
     }
@@ -186,6 +193,13 @@ public class RaidSession {
         this.removePlayer(player, battle, true);
     }
 
+    public void addNPC(NPCEntity npc, PokemonBattle battle) {
+        this.activeNPCs.add(npc);
+        this.playerLives.putIfAbsent(npc.getUUID(), 1);
+        this.damageTracker.put(npc.getUUID(), new DamageRecord(0F, 0F));
+        if (this.activeRaid != null) this.activeRaid.addNPC(npc, battle);
+    }
+
     public boolean isPlayerIn(ServerPlayer player) {
         return this.activePlayers.contains(player);
     }
@@ -194,12 +208,8 @@ public class RaidSession {
         this.activeRaid = activeRaid;
     }
 
-    public List<ServerPlayer> getPlayers() {
-        return this.activePlayers;
-    }
-
     public int getPlayerCount() {
-        return this.activePlayers.size();
+        return this.activePlayers.size() + this.activeNPCs.size();
     }
 
     public boolean hasFailed(ServerPlayer player) {

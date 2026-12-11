@@ -3,6 +3,8 @@ package com.necro.raid.dens.common.showdown.instructions;
 import com.bedrockk.molang.runtime.MoLangRuntime;
 import com.cobblemon.mod.common.api.battles.interpreter.BattleMessage;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor;
 import com.cobblemon.mod.common.api.drop.DropTable;
 import com.cobblemon.mod.common.api.moves.animations.ActionEffectContext;
 import com.cobblemon.mod.common.api.moves.animations.ActionEffectTimeline;
@@ -10,7 +12,6 @@ import com.cobblemon.mod.common.api.moves.animations.ActionEffects;
 import com.cobblemon.mod.common.api.moves.animations.UsersProvider;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
-import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
 import com.cobblemon.mod.common.battles.dispatch.ActionEffectInstruction;
 import com.cobblemon.mod.common.battles.dispatch.DispatchResult;
@@ -35,6 +36,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -94,7 +96,7 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
         if (pokemon == null) return;
 
         battle.dispatch(() -> {
-            if (pokemon.getFaintedAt() != null) return DispatchResultKt.getGO();
+            if (pokemon.getFaintedAt() != null || pokemon.getEntity() == null) return DispatchResultKt.getGO();
             battle.broadcastChatMessage(Component.translatable("sosencounters.battle.sos.call", pokemon.getName()));
 
             ActionEffectTimeline actionEffect = ActionEffects.INSTANCE.getActionEffects().get(ResourceLocation.fromNamespaceAndPath("sosencounters", "sos"));
@@ -103,7 +105,7 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
 
             ActionEffectContext context = new ActionEffectContext(
                 actionEffect, new HashSet<>(), providers, runtime, false, false,
-                new ArrayList<>(), battle.getPlayers().getFirst().level()
+                new ArrayList<>(), pokemon.getEntity().level()
             );
 
             if (pokemon.getEffectedPokemon().getEntity() != null) {
@@ -126,19 +128,20 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
 
             PokemonEntity entity = pokemon.getEntity();
             if (entity == null) return this.fail(battle, pokemon);
-            ServerPlayer player;
-            if (battle.getSide1().getActors()[0] instanceof PlayerBattleActor playerActor && playerActor.getEntity() != null && !playerActor.getActivePokemon().isEmpty()) player = playerActor.getEntity();
+            LivingEntity trainer;
+            BattleActor actor = battle.getSide1().getActors()[0];
+            if (actor instanceof EntityBackedBattleActor<?> entityActor && entityActor.getEntity() != null && !actor.getActivePokemon().isEmpty()) trainer = entityActor.getEntity();
             else return this.fail(battle, pokemon);
-            Pair<ServerLevel, Vec3> playerActivePos = playerActor.getActivePokemon().getFirst().getPosition();
+            Pair<ServerLevel, Vec3> trainerActivePos = actor.getActivePokemon().getFirst().getPosition();
             int otherSide = pokemon.getActor() == battle.getSide2().getActors()[0] ? 4 : 2;
 
-            Pokemon spawn = this.properties.create(player);
+            Pokemon spawn = trainer instanceof ServerPlayer player ? this.properties.create(player) : this.properties.create();
             Vec3 spawnPos = this.getSendOutPosition(battle, spawn, otherSide);
             if (spawnPos == null) spawnPos = entity.position();
             ServerLevel level = (ServerLevel) entity.level();
             PokemonEntity newEntity = spawn.sendOut(level, spawnPos, null, p -> Unit.INSTANCE);
             if (newEntity == null) return this.fail(battle, pokemon);
-            newEntity.lookAt(EntityAnchorArgument.Anchor.EYES, playerActivePos != null ? playerActivePos.getSecond() : player.position());
+            newEntity.lookAt(EntityAnchorArgument.Anchor.EYES, trainerActivePos != null ? trainerActivePos.getSecond() : trainer.position());
             level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, spawnPos.x(), spawnPos.y(), spawnPos.z(), 1, 1.0, 0.0, 0.0, 0.0);
             newEntity.playSound(SoundEvents.WIND_CHARGE_BURST.value());
             ((IBattleSpawn) spawn).aba_setBattleSpawn();

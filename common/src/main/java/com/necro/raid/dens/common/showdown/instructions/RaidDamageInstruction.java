@@ -33,6 +33,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.StreamSupport;
 
 import static com.cobblemon.mod.common.util.MiscUtilsKt.cobblemonResource;
 
@@ -98,7 +99,7 @@ public class RaidDamageInstruction implements ActionEffectInstruction {
             Status status = effect == null ? null : Statuses.getStatus(effect.getId());
 
             BattlePokemon pokemon = this.privateMessage.battlePokemon(0, battle);
-            if (pokemon == null) return DispatchResultKt.getGO();
+            if (pokemon == null || pokemon.getEntity() == null) return DispatchResultKt.getGO();
             if (status instanceof PoisonStatus) {
                 PersistentStatusContainer container = pokemon.getEffectedPokemon().getStatus();
                 status = container == null ? status : container.getStatus();
@@ -120,7 +121,7 @@ public class RaidDamageInstruction implements ActionEffectInstruction {
 
             ActionEffectContext context = new ActionEffectContext(
                 actionEffect, new HashSet<>(), providers, runtime, false, false,
-                new ArrayList<>(), battle.getPlayers().getFirst().level()
+                new ArrayList<>(), pokemon.getEntity().level()
             );
 
             this.setFuture(actionEffect.run(context));
@@ -165,7 +166,16 @@ public class RaidDamageInstruction implements ActionEffectInstruction {
 
             float damage = Float.parseFloat(damageStr);
 
-            ServerPlayer player = source != null && source.getActor() instanceof PlayerBattleActor playerActor ? playerActor.getEntity() : battle.getPlayers().getFirst();
+            ServerPlayer player;
+            if (source != null && source.getActor() instanceof PlayerBattleActor playerActor) {
+                player = playerActor.getEntity();
+            }
+            else {
+                BattleActor temp = StreamSupport.stream(battle.getActors().spliterator(), false).filter(p -> p instanceof PlayerBattleActor).findFirst().orElse(null);
+                if (temp != null) player = ((PlayerBattleActor) temp).getEntity();
+                else player = raidInstance.session().activePlayers().getFirst();
+            }
+
             raidInstance.syncHealth(player, battle, damage);
 
             boolean causedFaint = raidInstance.getCurrentHealth() <= 0;

@@ -147,6 +147,10 @@
   "message.cobblemonraiddens.raid.raid_start": "강력한 %1$s(이)가 나타났다!",
   "message.cobblemonraiddens.raid.rejected_request": "%s(이)가 참가 요청을 거절했습니다.",
   "message.cobblemonraiddens.raid.request_time_out": "참가 요청 시간이 초과되었습니다.",
+
+
+
+
   "message.cobblemonraiddens.raid_shard.not_fully_charged": "레이드 에너지가 충분히 모이지 않았습니다.",
   "message.cobblemonraiddens.reward.already_received_reward": "이미 보상을 받았습니다.",
   "message.cobblemonraiddens.reward.failed_catch_rate": "포켓몬이 볼에서 빠져나왔다!",

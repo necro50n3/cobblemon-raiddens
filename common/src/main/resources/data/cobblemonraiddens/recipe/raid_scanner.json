@@ -13,11 +13,11 @@
             "tag": "minecraft:iron_ingot"
         },
         "$": {
-            "item": "minecraft:redstone_dust"
+            "item": "minecraft:redstone"
         }
     },
     "result": {
         "count": 1,
-        "id": "cobblemonraiddens:raidgear"
+        "id": "cobblemonraiddens:raid_scanner"
     }
 }

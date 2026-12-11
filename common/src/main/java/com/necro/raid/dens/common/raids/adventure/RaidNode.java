@@ -207,7 +207,7 @@ public class RaidNode implements AdventureNode {
             pokemonEntity.getEntityData().set(PokemonEntity.Companion.getSPAWN_DIRECTION(), 0F);
             level.addFreshEntity(pokemonEntity);
 
-            for (ServerPlayer player : adventure.getPlayers()) {
+            for (ServerPlayer player : adventure.activePlayers()) {
                 this.activeRaid.addPlayer(player);
                 player.displayClientMessage(ComponentUtils.getSystemMessage(Component.translatable("message.cobblemonraiddens.raid.raid_start", pokemonEntity.getDisplayName())), true);
             }

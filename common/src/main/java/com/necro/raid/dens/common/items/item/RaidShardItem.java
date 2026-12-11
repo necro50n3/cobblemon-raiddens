@@ -38,7 +38,7 @@ public class RaidShardItem extends Item {
 
         if (!level.isClientSide()) {
             if (getRaidEnergy(itemStack) < CobblemonRaidDens.CONFIG.required_energy) {
-                player.displayClientMessage(ComponentUtils.getSystemMessage("message.cobblemonraiddens.raid_shard.not_fully_charged"), true);
+                player.displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.raid_shard.not_fully_charged"), true);
                 return InteractionResultHolder.fail(itemStack);
             }
             else if (!RaidEvents.USE_RAID_SHARD.postWithResult(new UseRaidShardEvent((ServerPlayer) player, itemStack))) return InteractionResultHolder.fail(itemStack);
