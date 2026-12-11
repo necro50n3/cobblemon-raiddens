@@ -148,7 +148,7 @@ public class CobblemonRaidDens {
             if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor)) return;
             battle.getLosers().stream().filter(PlayerBattleActor.class::isInstance).forEach(actor -> session.removePlayer(((PlayerBattleActor) actor).getEntity(), battle, ignoreLives));
         }
-        catch (NullPointerException e) { LOGGER.error("Failed to remove player from raid session", e); }
+        catch (NullPointerException ignored) {}
     }
 
     private static void cancelLootDrops(LootDroppedEvent event) {
