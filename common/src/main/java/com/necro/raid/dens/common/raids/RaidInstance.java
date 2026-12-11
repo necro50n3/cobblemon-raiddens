@@ -19,9 +19,7 @@ import com.cobblemon.mod.common.item.battle.BagItem;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleApplyPassResponsePacket;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleEndPacket;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleHealthChangePacket;
-import com.cobblemon.mod.common.net.messages.client.storage.party.SetPartyReferencePacket;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
 import com.necro.asymmetric.battles.common.api.actor.DummyBattleActor;
@@ -33,7 +31,6 @@ import com.necro.raid.dens.common.events.ModifyCatchRateEvent;
 import com.necro.raid.dens.common.events.RaidBattleEndEvent;
 import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
-import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.battle.RaidBattleState;
 import com.necro.raid.dens.common.raids.rewards.RewardDistributionContext;
 import com.necro.raid.dens.common.raids.scripts.RaidTriggerType;
@@ -175,6 +172,7 @@ public class RaidInstance {
 
     public void addBattle(ServerPlayer player, PokemonBattle battle) {
         this.sendHealthPacket(battle);
+        this.playerMap.computeIfAbsent(player.getUUID(), uuid -> new RaidPlayer(this.boss)).setHeal(false);
 
         if (!this.battles.isEmpty() && this.boss.getMultiplayerHealthMulti() > 1.0F) {
             this.playerJoin(player.getName().getString());
@@ -292,13 +290,7 @@ public class RaidInstance {
             }
         }
 
-        if (RaidStoreFactory.hasPlayerParty(player.getUUID())) {
-            RaidStoreFactory.removePlayerParty(player);
-            new SetPartyReferencePacket(PlayerExtensionsKt.party(player).getUuid()).sendToPlayer(player);
-        }
-
         if (this.raidState != RaidState.NOT_STARTED) {
-            if (ignoreLives || this.session.loseLife(player.getUUID())) this.session.failedPlayers().add(player.getUUID());
             if (this.session.failedPlayers().size() >= this.playerMap.size()) this.stopInstance(false);
             else if (this.session.activePlayers().stream().allMatch(p -> p.level() != this.bossEntity.level())) this.stopInstance(false);
             if (!this.isFinished()) this.runScripts(RaidTriggerType.FAINT, battle);
@@ -710,6 +702,14 @@ public class RaidInstance {
         if (p != null) p.mulCatchRate(mod);
     }
 
+    public void loseLife(UUID player) {
+        if (this.playerMap.containsKey(player)) this.playerMap.get(player).setHeal(true);
+    }
+
+    public boolean canHeal(UUID player) {
+        return !this.playerMap.containsKey(player) || this.playerMap.get(player).canHeal();
+    }
+
     public class TimerRunnable extends RaidSession.RaidRunnable {
         public TimerRunnable() {
             super(() -> {}, 20, true);
@@ -731,21 +731,28 @@ public class RaidInstance {
     public static class RaidPlayer {
         private int cheers;
         private float catchRate;
+        private boolean canHeal;
 
         public RaidPlayer() {
             this.cheers = 0;
             this.catchRate = 0.0F;
+            this.canHeal = false;
         }
 
         public RaidPlayer(RaidBoss boss) {
             this.cheers = boss.getMaxCheers();
             this.catchRate = boss.getCatchRate();
+            this.canHeal = false;
         }
 
         public boolean useCheer() {
             if (this.cheers <= 0) return false;
             this.cheers--;
             return true;
+        }
+
+        public void setHeal(boolean canHeal) {
+            this.canHeal = canHeal;
         }
 
         public void addCatchRate(float mod) {
@@ -762,6 +769,10 @@ public class RaidInstance {
 
         public int getCheers() {
             return this.cheers;
+        }
+
+        public boolean canHeal() {
+            return this.canHeal;
         }
     }
 }
