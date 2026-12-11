@@ -17,6 +17,6 @@ public class PlayerExtensionsKtMixin {
         RaidJoinHelper.Participant participant = RaidJoinHelper.getParticipant(player);
         if (participant == null) return;
         RaidSession session = RaidHelper.ACTIVE_RAIDS.get(participant.raid());
-        if (session != null && !session.canUsePC(player)) cir.setReturnValue(true);
+        if (session != null && !session.canUseHealingItems(player)) cir.setReturnValue(true);
     }
 }

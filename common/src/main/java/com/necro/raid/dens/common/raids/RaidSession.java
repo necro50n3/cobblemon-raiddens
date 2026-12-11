@@ -3,6 +3,7 @@ package com.necro.raid.dens.common.raids;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
+import com.cobblemon.mod.common.net.messages.client.storage.party.SetPartyReferencePacket;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.data.dimension.RaidRegion;
@@ -186,6 +187,14 @@ public class RaidSession {
     public void removePlayer(ServerPlayer player, @Nullable PokemonBattle battle, boolean ignoreLives) {
         if (this.activeRaid != null) this.activeRaid.removePlayer(player, battle, ignoreLives);
         if (this.currentNode() != null) this.currentNode().onPlayerLeave(player, this);
+
+        if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(player.getUUID()))) {
+            this.failedPlayers().add(player.getUUID());
+            if (RaidStoreFactory.hasPlayerParty(player.getUUID())) {
+                RaidStoreFactory.removePlayerParty(player);
+                new SetPartyReferencePacket(PlayerExtensionsKt.party(player).getUuid()).sendToPlayer(player);
+            }
+        }
     }
 
     public void removePlayer(ServerPlayer player) {
@@ -221,6 +230,7 @@ public class RaidSession {
     }
 
     public boolean loseLife(UUID player) {
+        if (this.activeRaid != null) this.activeRaid.loseLife(player);
         if (this.playersShareLives()) return --this.sharedLives <= 0;
         else if (!this.playerLives.containsKey(player)) return true;
         int lives = this.playerLives.compute(player, (uuid, l) -> l == null ? 0 : l - 1);
@@ -365,9 +375,8 @@ public class RaidSession {
     }
 
     public boolean canUseHealingItems(ServerPlayer player) {
-        if (!this.isAdventure() || this.currentNodeIndex == -1 || !this.playerLives.containsKey(player.getUUID()) || this.raidState == RaidState.NOT_STARTED) return true;
-        else if (this.boss().getLives() <= 1) return false;
-        return PlayerExtensionsKt.party(player).toGappyList().stream().allMatch(pokemon -> pokemon == null || pokemon.isFainted());
+        if (this.activeRaid == null) return true;
+        return this.activeRaid.canHeal(player.getUUID());
     }
 
     public boolean isFinished() {

@@ -2,6 +2,8 @@ package com.necro.raid.dens.fabric.events;
 
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.Priority;
+import com.cobblemon.mod.common.api.item.HealingSource;
+import com.cobblemon.mod.common.api.item.PokemonAndMoveSelectingItem;
 import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.necro.raid.dens.common.client.gui.RaidDenGuiManager;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
@@ -89,7 +91,7 @@ public class ModEvents {
     public static InteractionResultHolder<ItemStack> onUseItem(Player player, Level level, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide()) return InteractionResultHolder.pass(stack);
-        if (!(stack.getItem() instanceof PokemonSelectingItem)) return InteractionResultHolder.pass(stack);
+        if (!(stack.getItem() instanceof PokemonSelectingItem) && !(stack.getItem() instanceof HealingSource) && !(stack.getItem() instanceof PokemonAndMoveSelectingItem)) return InteractionResultHolder.pass(stack);
         RaidJoinHelper.Participant participant = RaidJoinHelper.getParticipant(player);
         if (participant == null) return InteractionResultHolder.pass(stack);
         RaidSession session = RaidHelper.ACTIVE_RAIDS.get(participant.raid());
