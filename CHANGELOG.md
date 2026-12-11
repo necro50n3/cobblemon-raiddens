@@ -1,0 +1,2 @@
+- Fixed an issue with healing items being blocked when they were not supposed to be.
+- Fixed an issue with raid lives not being handled correctly.
