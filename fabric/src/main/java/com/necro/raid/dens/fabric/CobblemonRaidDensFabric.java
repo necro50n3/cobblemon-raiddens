@@ -124,6 +124,7 @@ public class CobblemonRaidDensFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new BossAdditionsReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new StatusEffectsReloadListener());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new RaidSupportReloadListener());
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new RaidNPCReloadListener());
 
         if (ModCompat.CREATE.isLoaded()) this.registerDatapack("raiddenscreatecompat", "Raid Dens Create Compat");
         if (ModCompat.MEKANISM.isLoaded()) this.registerDatapack("raiddensmekanismcompat", "Raid Dens Mekanism Compat");

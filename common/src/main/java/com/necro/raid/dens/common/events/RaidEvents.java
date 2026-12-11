@@ -9,6 +9,7 @@ import com.necro.raid.dens.common.compat.cobbledollars.RaidDensCobbleDollarsComp
 import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.config.TierConfig;
 import com.necro.raid.dens.common.items.ModItems;
+import com.necro.raid.dens.common.items.item.RaidFlareItem;
 import com.necro.raid.dens.common.items.item.RaidPouchItem;
 import com.necro.raid.dens.common.items.item.RaidShardItem;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
@@ -96,6 +97,12 @@ public class RaidEvents {
      * @see RaidShardItem
      */
     public static final ResultCancelableObservable<UseRaidShardEvent> USE_RAID_SHARD = new ResultCancelableObservable<>();
+    /**
+     * An event that is fired when a player uses a raid flare in a raid battle.
+     * <p>
+     * @see RaidFlareItem
+     */
+    public static final ResultCancelableObservable<UseRaidFlareEvent> USE_RAID_FLARE = new ResultCancelableObservable<>();
     /**
      * An event for when a player uses an item on a raid crystal.
      * <p>

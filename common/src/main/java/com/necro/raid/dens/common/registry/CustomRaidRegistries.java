@@ -42,6 +42,7 @@ public class CustomRaidRegistries {
     public static final RaidBucketRegistry RAID_BUCKET_REGISTRY = new RaidBucketRegistry();
     public static final RaidDenPoolRegistry RAID_DEN_REGISTRY = new RaidDenPoolRegistry();
     public static final RaidSupportRegistry RAID_SUPPORT_REGISTRY = new RaidSupportRegistry();
+    public static final RaidNPCRegistry RAID_NPC_REGISTRY = new RaidNPCRegistry();
 
     private static final Map<String, Stat> STAT_MAP = Map.of(
         "atk", Stats.ATTACK,
@@ -59,6 +60,10 @@ public class CustomRaidRegistries {
         SCRIPT_REGISTRY.freeze();
         NODE_REGISTRY.freeze();
         FEATURE_REGISTRY.freeze();
+        RAID_BUCKET_REGISTRY.freeze();
+        RAID_DEN_REGISTRY.freeze();
+        RAID_SUPPORT_REGISTRY.freeze();
+        RAID_NPC_REGISTRY.freeze();
     }
 
     public static void registerDefaults() {

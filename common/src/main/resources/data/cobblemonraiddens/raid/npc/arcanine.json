@@ -1,0 +1,6 @@
+{
+  "npc": "cobblemonraiddens:arcanine",
+  "weight": 20.0,
+  "min_tier": "TIER_FOUR",
+  "max_tier": "TIER_SEVEN"
+}

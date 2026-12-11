@@ -1,0 +1,6 @@
+{
+  "baseScale": 1.0,
+  "isInvulnerable": true,
+  "isLeashable": false,
+  "allowProjectileHits": false
+}

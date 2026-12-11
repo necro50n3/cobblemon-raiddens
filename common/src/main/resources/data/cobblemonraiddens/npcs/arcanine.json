@@ -1,0 +1,16 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:arcanine",
+  "names": [
+    "Austin"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 3,
+  "party": {
+    "type": "simple",
+    "pokemon": [
+      "arcanine shiny=no"
+    ]
+  }
+}

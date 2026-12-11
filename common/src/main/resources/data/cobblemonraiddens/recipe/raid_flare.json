@@ -2,11 +2,15 @@
     "type": "minecraft:crafting_shaped",
     "pattern": [
         "@",
+        "$",
         "#"
     ],
     "key": {
         "@": {
             "item": "cobblemonraiddens:raidite"
+        },
+        "$": {
+            "tag": "minecraft:glowstone_dust"
         },
         "#": {
             "tag": "minecraft:stick"

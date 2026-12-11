@@ -77,7 +77,7 @@ public class ShieldAddInstruction implements ActionEffectInstruction {
 
             ActionEffectContext context = new ActionEffectContext(
                 actionEffect, new HashSet<>(), providers, runtime, false, false,
-                new ArrayList<>(), battle.getPlayers().getFirst().level()
+                new ArrayList<>(), this.pokemon.getEntity().level()
             );
 
             if (this.pokemon.getEffectedPokemon().getEntity() != null) {

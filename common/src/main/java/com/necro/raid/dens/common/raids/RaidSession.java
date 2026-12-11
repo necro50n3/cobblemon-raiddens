@@ -202,11 +202,18 @@ public class RaidSession {
         this.removePlayer(player, battle, true);
     }
 
-    public void addNPC(NPCEntity npc, PokemonBattle battle) {
+    public void addNPC(NPCEntity npc) {
         this.activeNPCs.add(npc);
+    }
+
+    public void addNPCBattle(NPCEntity npc, PokemonBattle battle) {
         this.playerLives.putIfAbsent(npc.getUUID(), 1);
         this.damageTracker.put(npc.getUUID(), new DamageRecord(0F, 0F));
         if (this.activeRaid != null) this.activeRaid.addNPC(npc, battle);
+    }
+
+    public void removeNPC(NPCEntity npc) {
+        this.activeNPCs.remove(npc);
     }
 
     public boolean isPlayerIn(ServerPlayer player) {

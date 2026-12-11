@@ -25,6 +25,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -193,6 +195,13 @@ public class RaidRegion {
         this.pendingBlocks = null;
         this.template = null;
         this.settings = null;
+
+        StructureTemplateManager manager = level.getServer().getStructureManager();
+        StructureTemplate template = manager.get(this.structure).orElseGet(() -> {
+            this.structure = CustomRaidRegistries.RAID_DEN_REGISTRY.defaultKey();
+            return manager.getOrCreate(this.structure);
+        });
+        ((StructureTemplateAccessor) template).invokePlaceEntities(level, this.getOffset(), Mirror.NONE, Rotation.NONE, this.getOffset(), null, false);
 
         level.setBlock(this.centre(), ModBlocks.RAID_HOME_BLOCK.value().defaultBlockState(), 2);
         ChunkPos chunkPos = new ChunkPos(this.centre());
