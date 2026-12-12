@@ -1,6 +1,7 @@
 - Added the Raid Scanner item.
   - Right-click the scanner to scan your world for nearby raid crystals.
   - Only raid crystals in chunks which were loaded on Version 0.14.5 or later will be detected.
+  - The raid scanner can only be repaired by using Raidite in an anvil.
 - Added the Raid Flare item.
   - Right-click the ground with a flare while in a raid battle to summon an NPC support.
   - NPCs will take up a player slot, and only have one life.

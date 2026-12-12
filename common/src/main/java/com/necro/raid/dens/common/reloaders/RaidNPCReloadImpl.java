@@ -19,7 +19,6 @@ public class RaidNPCReloadImpl extends AbstractReloadImpl {
 
     @Override
     protected void onLoad(ResourceLocation key, JsonObject object) {
-        CobblemonRaidDens.LOGGER.info("Loading raid NPC {}", key);
         RaidNPC npc = RaidNPC.GSON.fromJson(object, RaidNPC.class);
         npc.setId(key);
         CustomRaidRegistries.RAID_NPC_REGISTRY.register(key, npc);

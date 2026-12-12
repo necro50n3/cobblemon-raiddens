@@ -10,10 +10,10 @@
             "item": "cobblemonraiddens:raidite"
         },
         "$": {
-            "tag": "minecraft:glowstone_dust"
+            "item": "minecraft:glowstone_dust"
         },
         "#": {
-            "tag": "minecraft:stick"
+            "item": "minecraft:stick"
         }
     },
     "result": {

@@ -11,6 +11,7 @@ import com.necro.raid.dens.common.config.TierConfig;
 import com.necro.raid.dens.common.items.ModItems;
 import com.necro.raid.dens.common.items.item.RaidFlareItem;
 import com.necro.raid.dens.common.items.item.RaidPouchItem;
+import com.necro.raid.dens.common.items.item.RaidScannerItem;
 import com.necro.raid.dens.common.items.item.RaidShardItem;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.raids.rewards.RewardHandler;
@@ -103,6 +104,12 @@ public class RaidEvents {
      * @see RaidFlareItem
      */
     public static final ResultCancelableObservable<UseRaidFlareEvent> USE_RAID_FLARE = new ResultCancelableObservable<>();
+    /**
+     * An event that is fired when a player uses a raid scanner.
+     * <p>
+     * @see RaidScannerItem
+     */
+    public static final ResultCancelableObservable<UseRaidScannerEvent> USE_RAID_SCANNER = new ResultCancelableObservable<>();
     /**
      * An event for when a player uses an item on a raid crystal.
      * <p>

@@ -1,4 +1,12 @@
 {
+    "item.raid_scanner": {
+        "sounds": [
+            {
+                "name": "cobblemonraiddens:raid_scanner",
+                "type": "file"
+            }
+        ]
+    },
     "battle.raid.default": {
         "sounds": [
             {

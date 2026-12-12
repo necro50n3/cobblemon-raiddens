@@ -16,9 +16,9 @@ public class UseRaidFlareEvent extends Cancelable {
     private final ItemStack raidFlare;
     private final NPCClass npc;
 
-    public UseRaidFlareEvent(ServerPlayer player, ItemStack raidShard, NPCClass npc) {
+    public UseRaidFlareEvent(ServerPlayer player, ItemStack raidFlare, NPCClass npc) {
         this.player = player;
-        this.raidFlare = raidShard;
+        this.raidFlare = raidFlare;
         this.npc = npc;
     }
 
