@@ -2,6 +2,7 @@ package com.necro.raid.dens.common.components;
 
 import com.necro.raid.dens.common.data.raid.RaidTier;
 import com.necro.raid.dens.common.data.raid.RaidType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
@@ -23,4 +24,6 @@ public class ModComponents {
 
     public static Holder<DataComponentType<RaidTier>> MIN_TIER;
     public static Holder<DataComponentType<RaidTier>> MAX_TIER;
+
+    public static Holder<DataComponentType<BlockPos>> SCANNER_TARGET;
 }

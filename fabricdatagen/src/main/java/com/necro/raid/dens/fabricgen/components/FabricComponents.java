@@ -5,6 +5,7 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.data.raid.RaidTier;
 import com.necro.raid.dens.common.data.raid.RaidType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -31,6 +32,7 @@ public class FabricComponents {
 
         ModComponents.MIN_TIER = Holder.direct(registerComponent("min_tier", builder -> builder.persistent(RaidTier.codec())));
         ModComponents.MAX_TIER = Holder.direct(registerComponent("max_tier", builder -> builder.persistent(RaidTier.codec())));
+        ModComponents.SCANNER_TARGET = Holder.direct(registerComponent("scanner_target", builder -> builder.persistent(BlockPos.CODEC)));
     }
 
     private static <T> DataComponentType<T> registerComponent(String name, UnaryOperator<DataComponentType.Builder<T>> builderOperator) {

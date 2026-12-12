@@ -9,6 +9,7 @@ import com.necro.raid.dens.common.mixins.structure.ThreadedLevelLightEngineAcces
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.IRaidTeleporter;
 import com.necro.raid.dens.common.util.RaidUtils;
+import com.necro.raid.dens.common.util.StructureTemplateHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -25,8 +26,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -201,7 +200,8 @@ public class RaidRegion {
             this.structure = CustomRaidRegistries.RAID_DEN_REGISTRY.defaultKey();
             return manager.getOrCreate(this.structure);
         });
-        ((StructureTemplateAccessor) template).invokePlaceEntities(level, this.getOffset(), Mirror.NONE, Rotation.NONE, this.getOffset(), null, false);
+
+        ((StructureTemplateHelper) template).crd_placeEntities(level, this.getOffset());
 
         level.setBlock(this.centre(), ModBlocks.RAID_HOME_BLOCK.value().defaultBlockState(), 2);
         ChunkPos chunkPos = new ChunkPos(this.centre());

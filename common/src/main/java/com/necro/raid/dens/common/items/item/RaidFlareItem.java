@@ -1,8 +1,10 @@
 package com.necro.raid.dens.common.items.item;
 
+import com.cobblemon.mod.common.CobblemonEntities;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.npc.NPCClass;
 import com.cobblemon.mod.common.api.scheduling.ServerTaskTracker;
+import com.cobblemon.mod.common.api.storage.party.NPCPartyStore;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.BattleType;
@@ -28,15 +30,14 @@ import kotlin.Unit;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -57,7 +58,7 @@ public class RaidFlareItem extends Item {
             context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.not_enabled", this.getDefaultInstance().getDisplayName())), true);
             return InteractionResult.FAIL;
         }
-        else if (!context.getLevel().getBlockState(context.getClickedPos().above()).isAir() || !context.getLevel().getBlockState(context.getClickedPos().above(2)).isAir()) {
+        else if (!SpawnPlacements.isSpawnPositionOk(CobblemonEntities.NPC, context.getLevel(), context.getClickedPos())) {
             context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.raid_flare.no_space"), true);
             return InteractionResult.FAIL;
         }
@@ -104,22 +105,19 @@ public class RaidFlareItem extends Item {
 
             NPCEntity npcEntity = new NPCEntity(context.getLevel());
             npcEntity.setNpc(npc);
-            npcEntity.setParty(npc.getParty().provide(npcEntity, (int) (level * 0.8), List.of(player)));
+            NPCPartyStore fullParty = npc.getParty().provide(npcEntity, (int) (level * 0.8), List.of(player));
+            NPCPartyStore party = new NPCPartyStore(npcEntity);
+            int size = Math.min(fullParty.size(), raid.boss().getRaidPartySize());
+            for (int i = 0; i < size; i++) {
+                Pokemon pokemon = fullParty.get(i);
+                if (pokemon != null) party.add(pokemon);
+            }
+            npcEntity.setParty(party);
             npcEntity.moveTo(clickedPos);
             npcEntity.setNoAi(true);
             raid.addNPC(npcEntity);
 
-            player.connection.send(new ClientboundSoundPacket(
-                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.TNT_PRIMED),
-                SoundSource.PLAYERS,
-                player.getX(),
-                player.getEyeY(),
-                player.getZ(),
-                0.8F,
-                0.8F,
-                player.getRandom().nextLong()
-            ));
-
+            context.getLevel().playSound(null, context.getClickedPos().above(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 0.8F, 0.8F);
             ServerTaskTracker.INSTANCE.lerp(2F, progress -> {
                 ((ServerLevel) context.getLevel()).sendParticles(ParticleTypes.LARGE_SMOKE, clickedPos.x, clickedPos.y + 0.1, clickedPos.z, 3, 0.1, 0.1, 0.1, 0.04);
 

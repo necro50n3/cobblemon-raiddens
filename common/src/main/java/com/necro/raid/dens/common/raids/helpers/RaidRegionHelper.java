@@ -4,6 +4,8 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.data.dimension.RaidAllocation;
 import com.necro.raid.dens.common.data.dimension.RaidRegion;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
+import com.necro.raid.dens.common.util.SpiralUtils;
+import kotlin.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -84,32 +86,7 @@ public class RaidRegionHelper {
 
     private static BlockPos coordFromIndex(int index) {
         if (index == 0) return BlockPos.ZERO;
-
-        int k = (int) Math.ceil((Math.sqrt(index + 1) - 1) / 2);
-        int side = 2 * k;
-        int start = (2 * k - 1) * (2 * k - 1);
-        int t = index - start;
-
-        int x;
-        int z;
-
-        if (t < side) {
-            x = k;
-            z = -k + t;
-        }
-        else if (t < 2 * side) {
-            x = k - (t - side);
-            z = k;
-        }
-        else if (t < 3 * side) {
-            x = -k;
-            z = k - (t - 2 * side);
-        }
-        else {
-            x = -k + (t - 3 * side);
-            z = -k;
-        }
-
-        return new BlockPos(x * SPACING, 0, z * SPACING);
+        Pair<Integer, Integer> pair = SpiralUtils.spiral(index, 0, 0);
+        return new BlockPos(pair.getFirst() * SPACING, 0, pair.getSecond() * SPACING);
     }
 }

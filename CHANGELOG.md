@@ -1,2 +1,9 @@
-- Fixed an issue with healing items being blocked when they were not supposed to be.
-- Fixed an issue with raid lives not being handled correctly.
+- Added the Raid Scanner item.
+  - Right-click the scanner to scan your world for nearby raid crystals.
+  - Only raid crystals in chunks which were loaded on Version 0.14.5 or later will be detected.
+- Added the Raid Flare item.
+  - Right-click the ground with a flare while in a raid battle to summon an NPC support.
+  - NPCs will take up a player slot, and only have one life.
+  - NPCs will also only participate in a single wave in a raid adventure.
+  - Custom NPCs can be registered as supports under the `raid/npc/` namespace.
+- Fixed an issue with entities in the raid den structure not spawning. 

@@ -1,16 +1,17 @@
 {
-    "required": true,
-    "package": "com.necro.raid.dens.neoforge.mixins",
-    "compatibilityLevel": "JAVA_21",
-    "plugin": "com.necro.raid.dens.neoforge.CobblemonRaidDensNeoForgeMixinPlugin",
-    "mixins": [
-        "ai.RCTBattleAIMixin",
-        "den.LevelChunkMixin",
-        "den.LevelMixin",
-        "msd.BattlePokemonStateMixin",
-        "msd.CobbleEventsMixin"
-    ],
-    "injectors": {
-        "defaultRequire": 1
-    }
+  "required": true,
+  "package": "com.necro.raid.dens.neoforge.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.necro.raid.dens.neoforge.CobblemonRaidDensNeoForgeMixinPlugin",
+  "mixins": [
+    "ai.RCTBattleAIMixin",
+    "den.LevelChunkMixin",
+    "den.LevelMixin",
+    "den.StructureTemplateMixin",
+    "msd.BattlePokemonStateMixin",
+    "msd.CobbleEventsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
