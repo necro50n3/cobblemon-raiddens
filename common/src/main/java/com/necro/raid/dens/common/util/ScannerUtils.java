@@ -4,6 +4,7 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.components.ModComponents;
 import kotlin.Pair;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -74,7 +75,9 @@ public class ScannerUtils {
             BlockPos result = found;
 
             level.getServer().execute(() -> {
-                if (result != null) itemStack.set(ModComponents.SCANNER_TARGET.value(), result);
+                if (result != null) {
+                    itemStack.set(ModComponents.SCANNER_TARGET.value(), new GlobalPos(level.dimension(), result));
+                }
                 else if (this.index < MAX_CHUNKS) this.scan(level, origin, itemStack, x, z);
             });
         });

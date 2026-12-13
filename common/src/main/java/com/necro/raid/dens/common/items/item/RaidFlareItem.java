@@ -88,6 +88,7 @@ public class RaidFlareItem extends Item {
                 if (pokemon.getLevel() > level) level = pokemon.getLevel();
             }
             if (level == 0) return InteractionResult.FAIL;
+            level = (int) Math.min(level * 0.8, active.getBossEntity().getPokemon().getLevel());
 
             RaidNPC raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.getRandom(raid.boss().getTier(), player.getRandom());
             if (raidNPC == null || raidNPC.npc() == null) {
@@ -105,7 +106,7 @@ public class RaidFlareItem extends Item {
 
             NPCEntity npcEntity = new NPCEntity(context.getLevel());
             npcEntity.setNpc(npc);
-            NPCPartyStore fullParty = npc.getParty().provide(npcEntity, (int) (level * 0.8), List.of(player));
+            NPCPartyStore fullParty = npc.getParty().provide(npcEntity, level, List.of(player));
             NPCPartyStore party = new NPCPartyStore(npcEntity);
             int size = Math.min(fullParty.size(), raid.boss().getRaidPartySize());
             for (int i = 0; i < size; i++) {

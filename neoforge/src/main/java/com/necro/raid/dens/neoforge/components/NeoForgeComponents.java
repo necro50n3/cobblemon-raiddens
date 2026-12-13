@@ -5,7 +5,7 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.data.raid.RaidTier;
 import com.necro.raid.dens.common.data.raid.RaidType;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -35,7 +35,7 @@ public class NeoForgeComponents {
 
         ModComponents.MIN_TIER = registerComponent("min_tier", RaidTier.codec());
         ModComponents.MAX_TIER = registerComponent("max_tier", RaidTier.codec());
-        ModComponents.SCANNER_TARGET = registerComponent("scanner_target", BlockPos.CODEC);
+        ModComponents.SCANNER_TARGET = registerComponent("scanner_target", GlobalPos.CODEC);
     }
 
     @SuppressWarnings("unchecked")

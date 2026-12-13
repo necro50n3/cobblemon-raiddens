@@ -24,7 +24,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,9 +58,10 @@ public class CobblemonRaidDensFabricClient implements ClientModInitializer {
             ModItems.RAID_SCANNER.value(),
             ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "facing_crystal"),
             ((itemStack, level, entity, seed) -> {
-                BlockPos blockPos = itemStack.get(ModComponents.SCANNER_TARGET.value());
-                if (blockPos == null || entity == null) return 0F;
-                Vec3 target = blockPos.getBottomCenter().subtract(entity.position()).multiply(1, 0, 1).normalize();
+                GlobalPos globalPos = itemStack.get(ModComponents.SCANNER_TARGET.value());
+                if (globalPos == null || entity == null || level == null) return 0F;
+                else if (!level.dimension().equals(globalPos.dimension())) return 0.25F;
+                Vec3 target = globalPos.pos().getBottomCenter().subtract(entity.position()).multiply(1, 0, 1).normalize();
                 Vec3 facing = entity.getLookAngle().multiply(1, 0, 1).normalize();
                 double dot = facing.dot(target);
 
