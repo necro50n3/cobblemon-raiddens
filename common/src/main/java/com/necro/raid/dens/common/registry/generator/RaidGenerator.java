@@ -47,7 +47,10 @@ public class RaidGenerator {
 
         int count = 0;
         for (Species species : PokemonSpecies.getImplemented()) {
-            String name = species.getResourceIdentifier().getPath().toLowerCase(Locale.ROOT);
+            String name = species.getResourceIdentifier().getPath();
+            String id;
+            if (species.getResourceIdentifier().getNamespace().equalsIgnoreCase("cobblemon")) id = name;
+            else id = species.getResourceIdentifier().toString();
 
             if (this.registered.contains(name)) continue;
             else if (isWhitelistEmpty) {
@@ -76,7 +79,8 @@ public class RaidGenerator {
             if (moveCount == 0) continue;
 
             RaidBoss boss = new RaidBoss();
-            boss.setReward(PokemonProperties.Companion.parse(name));
+            boss.setReward(PokemonProperties.Companion.parse(id));
+            if (boss.getReward().getSpecies() == null) continue;
             boss.setType(type);
             boss.setTier(tier);
             boss.setId(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, name));

@@ -51,12 +51,21 @@ public class RaidRegistry {
     }
 
     public void registerAll() {
+        if (this.loading.isEmpty()) {
+            CobblemonRaidDens.LOGGER.error("Attempted to register raid bosses at the wrong time.");
+            return;
+        }
+
         int size = this.raidList.size();
         this.weightsByIndex = new double[size];
         this.tierByIndex = new RaidTier[size];
 
-        for (int index = 0; index < raidList.size(); index++) {
-            RaidBoss boss = loading.get(raidList.get(index));
+        for (int index = 0; index < this.raidList.size(); index++) {
+            RaidBoss boss = this.loading.get(this.raidList.get(index));
+            if (boss == null) {
+                CobblemonRaidDens.LOGGER.error("Attempted to register missing raid boss {}. This should not happen.", this.raidList.get(index));
+                continue;
+            }
 
             this.byTier.computeIfAbsent(boss.getTier(), tier -> new BitSet()).set(index);
             this.byType.computeIfAbsent(boss.getType(), type -> new BitSet()).set(index);
