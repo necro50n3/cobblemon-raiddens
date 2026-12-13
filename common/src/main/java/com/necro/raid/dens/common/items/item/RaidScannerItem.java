@@ -27,8 +27,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-// TODO: Direction indicator towards SCANNER_TARGET BlockPos
-
 public class RaidScannerItem extends Item {
     private static final SoundEvent SOUND = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "item.raid_scanner"));
     private static final int MAX_DAMAGE = 64;
@@ -47,11 +45,14 @@ public class RaidScannerItem extends Item {
             UseRaidScannerEvent event = new UseRaidScannerEvent((ServerPlayer) player, itemStack, (ServerLevel) level);
             if (!RaidEvents.USE_RAID_SCANNER.postWithResult(event)) return InteractionResultHolder.fail(itemStack);
 
-            itemStack.remove(ModComponents.SCANNER_TARGET.value());
+            if (itemStack.has(ModComponents.SCANNER_TARGET.value())) {
+                itemStack.remove(ModComponents.SCANNER_TARGET.value());
+                return InteractionResultHolder.sidedSuccess(itemStack, true);
+            }
 
             int x = SectionPos.blockToSectionCoord(player.blockPosition().getX());
             int z = SectionPos.blockToSectionCoord(player.blockPosition().getZ());
-            new ScannerUtils().scan((ServerLevel) level, itemStack, x, z);
+            new ScannerUtils().scan((ServerLevel) level, player.blockPosition(), itemStack, x, z);
 
             if (!player.hasInfiniteMaterials()) itemStack.setDamageValue(itemStack.getDamageValue() + 1);
             player.awardStat(Stats.ITEM_USED.get(this));

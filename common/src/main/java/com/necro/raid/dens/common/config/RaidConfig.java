@@ -62,4 +62,6 @@ public class RaidConfig implements ConfigData {
     public PreviewObscurer obscure = PreviewObscurer.NEVER;
     @Comment("Whether Raid Flare's functionality is enabled. May cause incompatibility issues with some mods when used. Default: true")
     public boolean enable_raid_flare = true;
+    @Comment("The chunk radius that a raid scanner searches for raid crystals, i.e. 1 chunk = 16 blocks. Default: 50")
+    public int scanner_radius = 50;
 }
