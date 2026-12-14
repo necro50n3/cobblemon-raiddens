@@ -1,0 +1,23 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:normal",
+  "names": [
+    "Ander",
+    "Armie",
+    "Clint",
+    "Emir",
+    "Jan",
+    "Lorenzo",
+    "Luis",
+    "Malik",
+    "Maxwell",
+    "Saul"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:normal"
+  }
+}

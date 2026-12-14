@@ -1,0 +1,23 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:rock",
+  "names": [
+    "Anthony",
+    "Benjamin",
+    "Daniel",
+    "Erik",
+    "Jim",
+    "Leonard",
+    "Michael",
+    "Noland",
+    "Steve",
+    "Tim"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:rock"
+  }
+}

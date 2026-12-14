@@ -1,0 +1,22 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:fairy",
+  "names": [
+    "Ainhoa",
+    "Alexia",
+    "Andrea",
+    "Candina",
+    "Mila",
+    "Naiara",
+    "Nicola",
+    "Salna",
+    "Yaiza"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:fairy"
+  }
+}

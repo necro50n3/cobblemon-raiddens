@@ -1,0 +1,22 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:flying",
+  "names": [
+    "Abe",
+    "Bert",
+    "Easton",
+    "Ernie",
+    "Gail",
+    "Jose",
+    "Rod",
+    "Toby",
+    "Vance"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:flying"
+  }
+}

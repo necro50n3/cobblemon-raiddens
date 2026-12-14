@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:steel",
+  "names": [
+    "Bernie",
+    "Braxton",
+    "Camden",
+    "Flint",
+    "Eric",
+    "Hugh",
+    "Miguel",
+    "Pat",
+    "Steele",
+    "Owen",
+    "Zac"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:steel"
+  }
+}

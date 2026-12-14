@@ -1,0 +1,6 @@
+{
+  "npc": "cobblemonraiddens:fighting",
+  "weight": 20.0,
+  "min_tier": "TIER_ONE",
+  "max_tier": "TIER_SEVEN"
+}

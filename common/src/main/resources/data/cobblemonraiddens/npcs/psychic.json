@@ -1,0 +1,22 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:psychic",
+  "names": [
+    "Fidel",
+    "Franklin",
+    "Gilbert",
+    "Herman",
+    "Jared",
+    "Mark",
+    "Nathan",
+    "Norman",
+    "Rodney"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:psychic"
+  }
+}

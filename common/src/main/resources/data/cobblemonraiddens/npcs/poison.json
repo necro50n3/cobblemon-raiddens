@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:poison",
+  "names": [
+    "Andrew",
+    "Beckett",
+    "Brent",
+    "Calvin",
+    "Marrison",
+    "Isaac",
+    "Larry",
+    "Morgan",
+    "Ron",
+    "Shane",
+    "Zach"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:poison"
+  }
+}

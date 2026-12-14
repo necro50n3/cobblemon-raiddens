@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:grass",
+  "names": [
+    "Alice",
+    "Cece",
+    "Cindy",
+    "Corinne",
+    "Franny",
+    "Imogen",
+    "Isabel",
+    "Magnolia",
+    "Meggi",
+    "Lovelyn",
+    "Wynne"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:grass"
+  }
+}

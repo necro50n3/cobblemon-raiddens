@@ -1,0 +1,23 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:bug",
+  "names": [
+    "Brandon",
+    "Brian",
+    "Cale",
+    "Conner",
+    "Donald",
+    "Doug",
+    "Greg",
+    "Jack",
+    "Mito",
+    "Philip"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:bug"
+  }
+}

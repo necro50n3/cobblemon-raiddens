@@ -1,0 +1,21 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:electric",
+  "names": [
+    "Anna",
+    "Cecile",
+    "Estel",
+    "Helene",
+    "Jeanne",
+    "Lillian",
+    "Melissa",
+    "Nelly"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:electric"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:ghost",
+  "names": [
+    "Amira",
+    "Chante",
+    "Clarisse",
+    "Esther",
+    "Kindra",
+    "Patricia",
+    "Tammy",
+    "Tasha",
+    "Valerie"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:ghost"
+  }
+}

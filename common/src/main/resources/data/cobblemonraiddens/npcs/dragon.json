@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:dragon",
+  "names": [
+    "Andre",
+    "Clinton",
+    "Darten",
+    "Drake",
+    "Geoffrey",
+    "Hayden",
+    "Joe",
+    "Keegan",
+    "Kenny",
+    "Patrick",
+    "Stanley"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:dragon"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:dark",
+  "names": [
+    "Caroline",
+    "Cassandra",
+    "Elizabeth",
+    "Emilia",
+    "Grace",
+    "Judy",
+    "Kathleen",
+    "Marian",
+    "Rebecca",
+    "Reina",
+    "Sayuri"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:dark"
+  }
+}

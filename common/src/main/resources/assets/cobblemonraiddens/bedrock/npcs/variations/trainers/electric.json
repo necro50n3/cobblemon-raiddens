@@ -1,0 +1,13 @@
+{
+  "name": "cobblemonraiddens:electric",
+  "order": 0,
+  "variations": [
+    {
+      "aspects": [],
+      "poser": "cobblemon:standard",
+      "model": "cobblemon:alex.geo",
+      "texture": "cobblemonraiddens:textures/npcs/trainers/guitarist.png",
+      "layers": []
+    }
+  ]
+}

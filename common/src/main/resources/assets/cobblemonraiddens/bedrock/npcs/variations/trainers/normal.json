@@ -1,0 +1,13 @@
+{
+  "name": "cobblemonraiddens:normal",
+  "order": 0,
+  "variations": [
+    {
+      "aspects": [],
+      "poser": "cobblemon:standard",
+      "model": "cobblemon:alex.geo",
+      "texture": "cobblemonraiddens:textures/npcs/trainers/office_worker.png",
+      "layers": []
+    }
+  ]
+}

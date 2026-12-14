@@ -1,0 +1,23 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:ground",
+  "names": [
+    "Adelaide",
+    "Bethany",
+    "Brooke",
+    "Debra",
+    "Ethel",
+    "Jaime",
+    "Jennifer",
+    "Kaylee",
+    "Lily",
+    "Lydia"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:ground"
+  }
+}

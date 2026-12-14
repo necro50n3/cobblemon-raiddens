@@ -1,0 +1,13 @@
+{
+  "name": "cobblemonraiddens:fighting",
+  "order": 0,
+  "variations": [
+    {
+      "aspects": [],
+      "poser": "cobblemon:standard",
+      "model": "cobblemon:alex.geo",
+      "texture": "cobblemonraiddens:textures/npcs/trainers/black_belt.png",
+      "layers": []
+    }
+  ]
+}

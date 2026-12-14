@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:water",
+  "names": [
+    "Chad",
+    "Darrin",
+    "Dean",
+    "Estaban",
+    "Jerome",
+    "Matt",
+    "Ramses",
+    "Reed",
+    "Spencer",
+    "Stan",
+    "Wright"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:water"
+  }
+}

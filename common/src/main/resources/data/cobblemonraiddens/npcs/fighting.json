@@ -1,0 +1,24 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:fighting",
+  "names": [
+    "Adam",
+    "Carl",
+    "Colby",
+    "Darren",
+    "David",
+    "Davon",
+    "Derek",
+    "Eddie",
+    "Greggorie",
+    "Jarret",
+    "Rafael"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:fighting"
+  }
+}
