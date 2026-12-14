@@ -40,6 +40,7 @@ public class RaidSession {
     private final List<ServerPlayer> activePlayers;
     private final List<NPCEntity> activeNPCs;
     private final Set<UUID> failedPlayers;
+    private final Set<UUID> failedNPCs;
     private int sharedLives;
     private final Map<UUID, Integer> playerLives;
     private final Map<UUID, DamageRecord> damageTracker;
@@ -68,6 +69,7 @@ public class RaidSession {
         this.activePlayers = new ArrayList<>();
         this.activeNPCs = new ArrayList<>();
         this.failedPlayers = new HashSet<>();
+        this.failedNPCs = new HashSet<>();
         this.sharedLives = this.boss.getLives();
         this.playerLives = new HashMap<>();
         this.damageTracker = new HashMap<>();
@@ -143,6 +145,10 @@ public class RaidSession {
         return this.failedPlayers;
     }
 
+    public Set<UUID> failedNPCs() {
+        return this.failedNPCs;
+    }
+
     public List<AdventureNode> nodes() {
         return this.nodes;
     }
@@ -185,9 +191,6 @@ public class RaidSession {
     }
 
     public void removePlayer(ServerPlayer player, @Nullable PokemonBattle battle, boolean ignoreLives) {
-        if (this.activeRaid != null) this.activeRaid.removePlayer(player, battle, ignoreLives);
-        if (this.currentNode() != null) this.currentNode().onPlayerLeave(player, this);
-
         if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(player.getUUID()))) {
             this.failedPlayers().add(player.getUUID());
             if (RaidStoreFactory.hasPlayerParty(player.getUUID())) {
@@ -195,6 +198,9 @@ public class RaidSession {
                 new SetPartyReferencePacket(PlayerExtensionsKt.party(player).getUuid()).sendToPlayer(player);
             }
         }
+
+        if (this.activeRaid != null) this.activeRaid.removePlayer(player, battle, ignoreLives);
+        if (this.currentNode() != null) this.currentNode().onPlayerLeave(player, this);
     }
 
     public void removePlayer(ServerPlayer player) {
@@ -214,6 +220,11 @@ public class RaidSession {
 
     public void removeNPC(NPCEntity npc) {
         this.activeNPCs.remove(npc);
+    }
+
+    public void removeNPC(NPCEntity npc, @Nullable PokemonBattle battle, boolean ignoreLives) {
+        if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(npc.getUUID()))) this.failedPlayers().add(npc.getUUID());
+        if (this.activeRaid != null) this.activeRaid.removeNPC(battle, ignoreLives);
     }
 
     public boolean isPlayerIn(ServerPlayer player) {

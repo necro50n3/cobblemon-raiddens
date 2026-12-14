@@ -327,7 +327,23 @@ public class RaidInstance {
         }
 
         if (this.raidState != RaidState.NOT_STARTED) {
-            if (this.session.failedPlayers().size() >= this.playerMap.size()) this.stopInstance(false);
+            if ((this.session.failedPlayers().size() + this.session.failedNPCs().size()) >= this.playerMap.size()) this.stopInstance(false);
+            else if (this.session.activePlayers().stream().allMatch(p -> p.level() != this.bossEntity.level())) this.stopInstance(false);
+            if (!this.isFinished()) this.runScripts(RaidTriggerType.FAINT, battle);
+        }
+    }
+
+    public void removeNPC(@Nullable PokemonBattle battle, boolean ignoreLives) {
+        if (battle != null) {
+            if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID) {
+                this.battles.remove(battle);
+                ((IRaidBattle) battle).crd_setRaidSession(null);
+                if (!battle.getEnded()) battle.stop();
+            }
+        }
+
+        if (this.raidState != RaidState.NOT_STARTED) {
+            if ((this.session.failedPlayers().size() + this.session.failedNPCs().size()) >= this.playerMap.size()) this.stopInstance(false);
             else if (this.session.activePlayers().stream().allMatch(p -> p.level() != this.bossEntity.level())) this.stopInstance(false);
             if (!this.isFinished()) this.runScripts(RaidTriggerType.FAINT, battle);
         }

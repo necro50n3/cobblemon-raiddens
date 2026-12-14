@@ -10,6 +10,7 @@ import com.cobblemon.mod.common.api.events.pokemon.ShinyChanceCalculationEvent;
 import com.cobblemon.mod.common.api.pokemon.status.Statuses;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
+import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.platform.events.PlatformEvents;
 import com.necro.raid.dens.common.advancements.RaidDenCriteriaTriggers;
@@ -147,8 +148,9 @@ public class CobblemonRaidDens {
             RaidSession session = ((IRaidBattle) battle).crd_getRaidSession();
             if (session == null || session.isFinished() || (session.getActive() != null && session.getActive().isFinished())) return;
             else if (session.getActive() != null && session.getActive().getRaidState() == RaidState.SUCCESS) return;
-            if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor)) return;
+            if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor || actor instanceof NPCBattleActor)) return;
             battle.getLosers().stream().filter(PlayerBattleActor.class::isInstance).forEach(actor -> session.removePlayer(((PlayerBattleActor) actor).getEntity(), battle, ignoreLives));
+            battle.getLosers().stream().filter(NPCBattleActor.class::isInstance).forEach(actor -> session.removeNPC(((NPCBattleActor) actor).getEntity(), battle, ignoreLives));
         }
         catch (NullPointerException ignored) {}
     }
