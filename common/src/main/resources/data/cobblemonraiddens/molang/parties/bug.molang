@@ -1,12 +1,12 @@
-t.1 = q.tier < 4 ? 'growlithe' : 'arcanine' + ' ability=intimidate shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'slugma' : 'magcargo' + ' shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'eevee' : 'flareon' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'vulpix' : 'ninetales ability=drought' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'charcadet' : 'ceruledge' + ' shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'houndour' : 'houndoom' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'salandit' : 'salazzle' + ' shiny=no level=' + (q.level);
-t.8 = q.tier < 4 ? 'fletchinder' : 'talonflame' + ' shiny=no level=' + (q.level);
-t.9 = q.tier < 4 ? 'magmar' : 'magmortar' + ' shiny=no level=' + (q.level);
+t.1 = q.tier < 4 ? 'scyther' : 'scizor' + ' shiny=no level=' + (q.level);
+t.2 = q.tier < 4 ? 'spinarak' : 'ariados' + ' shiny=no level=' + (q.level);
+t.3 = q.tier < 4 ? 'surskit' : 'masquerain ability=intimidate' + ' shiny=no level=' + (q.level);
+t.4 = q.tier < 4 ? 'yanma' : 'yanmega' + ' shiny=no level=' + (q.level);
+t.5 = q.tier < 4 ? 'whirlipede' : 'scolipede' + ' shiny=no level=' + (q.level);
+t.6 = q.tier < 4 ? 'larvesta' : 'volcarona' + ' shiny=no level=' + (q.level);
+t.7 = q.tier < 4 ? 'charjabug' : 'vikavolt' + ' shiny=no level=' + (q.level);
+t.8 = q.tier < 4 ? 'combee' : 'vespiquen' + ' shiny=no level=' + (q.level);
+t.9 = q.tier < 4 ? 'pineco' : 'forretress' + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7, t.8, t.9);
