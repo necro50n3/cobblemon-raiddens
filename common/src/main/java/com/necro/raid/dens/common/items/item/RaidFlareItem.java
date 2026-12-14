@@ -4,11 +4,11 @@ import com.cobblemon.mod.common.CobblemonEntities;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.npc.NPCClass;
 import com.cobblemon.mod.common.api.scheduling.ServerTaskTracker;
-import com.cobblemon.mod.common.api.storage.party.NPCPartyStore;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.BattleType;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
+import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -43,8 +43,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class RaidFlareItem extends Item {
     public RaidFlareItem() {
@@ -106,24 +104,18 @@ public class RaidFlareItem extends Item {
 
             NPCEntity npcEntity = new NPCEntity(context.getLevel());
             npcEntity.setNpc(npc);
-            NPCPartyStore fullParty = npc.getParty().provide(npcEntity, level, List.of(player));
-            NPCPartyStore party = new NPCPartyStore(npcEntity);
-            int size = Math.min(fullParty.size(), raid.boss().getRaidPartySize());
-            for (int i = 0; i < size; i++) {
-                Pokemon pokemon = fullParty.get(i);
-                if (pokemon != null) party.add(pokemon);
-            }
-            npcEntity.setParty(party);
             npcEntity.moveTo(clickedPos);
             npcEntity.setNoAi(true);
             raid.addNPC(npcEntity);
+
+            NPCBattleActor actor = BattleParticipant.npc(npcEntity, player).toActor();
+            for (BattlePokemon pokemon : actor.getPokemonList()) pokemon.getEffectedPokemon().setLevel(level);
 
             context.getLevel().playSound(null, context.getClickedPos().above(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 0.8F, 0.8F);
             ServerTaskTracker.INSTANCE.lerp(2F, progress -> {
                 ((ServerLevel) context.getLevel()).sendParticles(ParticleTypes.LARGE_SMOKE, clickedPos.x, clickedPos.y + 0.1, clickedPos.z, 3, 0.1, 0.1, 0.1, 0.04);
 
                 if (progress == 1F) {
-                    NPCBattleActor actor = BattleParticipant.npc(npcEntity).toActor();
                     context.getLevel().addFreshEntity(npcEntity);
 
                     npcEntity.lookAt(EntityAnchorArgument.Anchor.EYES, active.getBossEntity().getEyePosition());

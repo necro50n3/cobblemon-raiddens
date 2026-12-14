@@ -3,6 +3,7 @@ package com.necro.raid.dens.common.mixins.raid;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -32,6 +33,9 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     public abstract Iterable<BattleActor> getActors();
 
     @Shadow
+    public abstract Iterable<ActiveBattlePokemon> getActivePokemon();
+
+    @Shadow
     public abstract boolean getStarted();
 
     @Shadow
@@ -39,9 +43,6 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
 
     @Unique
     private RaidSession crd_raidSession;
-
-    @Unique
-    private boolean crd_noPlayers;
 
     @Override
     public boolean crd_isRaid() {
@@ -79,8 +80,7 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void crd_checkForInputDispatchInject(CallbackInfo ci) {
         if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
-        if (this.crd_noPlayers || (this.crd_isRaid() && StreamSupport.stream(this.getActors().spliterator(), false).noneMatch(actor -> actor.getType() == ActorType.PLAYER))) {
-            this.crd_noPlayers = true;
+        if (this.crd_isRaid() && StreamSupport.stream(this.getActivePokemon().spliterator(), false).noneMatch(pokemon -> pokemon.isAlive() && pokemon.getActor().getType() == ActorType.PLAYER)) {
             ci.cancel();
         }
     }
@@ -88,7 +88,7 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Inject(method = "tick", at = @At("RETURN"), remap = false)
     private void tickInject(CallbackInfo ci) {
         if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
-        if (!this.getStarted() || !this.crd_isRaid() || !this.crd_noPlayers) return;
+        if (!this.getStarted() || !this.crd_isRaid() || StreamSupport.stream(this.getActivePokemon().spliterator(), false).anyMatch(pokemon -> pokemon.isAlive() && pokemon.getActor().getType() == ActorType.PLAYER)) return;
         if (this.ticks % 200 == 0) {
             this.getActors().forEach(actor -> {
                 if (!actor.getResponses().isEmpty()) actor.writeShowdownResponse();

@@ -1,0 +1,22 @@
+{
+  "resourceIdentifier": "cobblemonraiddens:fire",
+  "names": [
+    "Bill",
+    "Burt",
+    "Cliff",
+    "Lyle",
+    "Ned",
+    "Otis",
+    "Ray",
+    "Richard",
+    "Walt"
+  ],
+  "presets": [
+    "cobblemonraiddens:raid_npc"
+  ],
+  "skill": 4,
+  "party": {
+    "type": "raid",
+    "script": "cobblemonraiddens:fire"
+  }
+}

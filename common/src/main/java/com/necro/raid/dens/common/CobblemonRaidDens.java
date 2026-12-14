@@ -15,6 +15,7 @@ import com.cobblemon.mod.common.platform.events.PlatformEvents;
 import com.necro.raid.dens.common.advancements.RaidDenCriteriaTriggers;
 import com.necro.raid.dens.common.config.*;
 import com.necro.raid.dens.common.data.raid.Script;
+import com.necro.raid.dens.common.data.support.RaidPartyProvider;
 import com.necro.raid.dens.common.events.ModifyShinyRateEvent;
 import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
@@ -107,6 +108,7 @@ public class CobblemonRaidDens {
         RaidScriptDecoder.init();
         CustomRaidRegistries.registerDefaults();
         Statuses.registerStatus(new ShieldStatus());
+        RaidPartyProvider.Companion.init();
     }
 
     private static void registerCobblemonEvents() {
