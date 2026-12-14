@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.necro.raid.dens.fabric.CobblemonRaidDensFabricMixinPlugin",
   "mixins": [
+    "AnvilMenuMixin",
     "ai.RCTBattleAIMixin",
     "den.LevelChunkMixin",
     "den.LevelMixin",

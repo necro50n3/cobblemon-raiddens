@@ -9,6 +9,7 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.compat.ModCompat;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
+import com.necro.raid.dens.common.items.ModItems;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -42,6 +43,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -147,6 +149,11 @@ public class ModEvents {
         if (session == null || session.canUseHealingItems((ServerPlayer) event.getEntity())) return false;
         event.getEntity().displayClientMessage(Component.translatable("cobblemon.battle.bagitem.cannot"), true);
         return true;
+    }
+
+    @SubscribeEvent
+    private static void onAnvilUpdate(AnvilUpdateEvent event) {
+        if (event.getLeft().is(ModItems.RAID_SCANNER) && event.getRight().is(ModItems.RAIDITE)) event.setCost(1);
     }
 
     @SubscribeEvent
