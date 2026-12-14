@@ -150,7 +150,7 @@ public class CobblemonRaidDens {
             else if (session.getActive() != null && session.getActive().getRaidState() == RaidState.SUCCESS) return;
             if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor || actor instanceof NPCBattleActor)) return;
             battle.getLosers().stream().filter(PlayerBattleActor.class::isInstance).forEach(actor -> session.removePlayer(((PlayerBattleActor) actor).getEntity(), battle, ignoreLives));
-            battle.getLosers().stream().filter(NPCBattleActor.class::isInstance).forEach(actor -> session.removeNPC(((NPCBattleActor) actor).getEntity(), battle, ignoreLives));
+            battle.getLosers().stream().filter(NPCBattleActor.class::isInstance).forEach(actor -> session.removeNPC(((NPCBattleActor) actor).getEntity(), battle, true));
         }
         catch (NullPointerException ignored) {}
     }

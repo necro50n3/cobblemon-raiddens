@@ -192,7 +192,7 @@ public class RaidSession {
 
     public void removePlayer(ServerPlayer player, @Nullable PokemonBattle battle, boolean ignoreLives) {
         if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(player.getUUID()))) {
-            this.failedPlayers().add(player.getUUID());
+            this.failedPlayers.add(player.getUUID());
             if (RaidStoreFactory.hasPlayerParty(player.getUUID())) {
                 RaidStoreFactory.removePlayerParty(player);
                 new SetPartyReferencePacket(PlayerExtensionsKt.party(player).getUuid()).sendToPlayer(player);
@@ -223,7 +223,7 @@ public class RaidSession {
     }
 
     public void removeNPC(NPCEntity npc, @Nullable PokemonBattle battle, boolean ignoreLives) {
-        if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(npc.getUUID()))) this.failedPlayers().add(npc.getUUID());
+        if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(npc.getUUID()))) this.failedNPCs.add(npc.getUUID());
         if (this.activeRaid != null) this.activeRaid.removeNPC(battle, ignoreLives);
     }
 
