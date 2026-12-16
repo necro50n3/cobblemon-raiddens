@@ -10,6 +10,7 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.net.messages.client.storage.party.SetPartyReferencePacket;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
+import com.necro.asymmetric.battles.common.api.AsymmetricBattleBuilder;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
 import com.necro.asymmetric.battles.common.api.actor.multi.MultiAttackPokemonBattleActor;
 import com.necro.raid.dens.common.data.raid.RaidBattleFormat;
@@ -64,17 +65,8 @@ public class RaidBuilder {
         playerActor.setBattleTheme(active.getMusic());
 
         if (errors.isEmpty()) {
-            BattleSide side1;
-            BattleSide side2;
-            if (boss.getBattleFormat() == RaidBattleFormat.RAID) {
-                side1 = new BattleSide(playerActor, BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor());
-                side2 = new BattleSide(wildActor, BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor(), BattleParticipant.dummy().toActor());
-            }
-            else {
-                side1 = new BattleSide(playerActor, BattleParticipant.dummy().toActor());
-                side2 = new BattleSide(wildActor, BattleParticipant.dummy().toActor());
-            }
-
+            BattleSide side1 = AsymmetricBattleBuilder.createSide(boss.getBattleFormat().format().getBattleType().getActorsPerSide(), playerActor);
+            BattleSide side2 = AsymmetricBattleBuilder.createSide(boss.getBattleFormat().format().getBattleType().getActorsPerSide(), wildActor);
             return BattleRegistry.startBattle(battleFormat, side1, side2, true);
         }
         else return errors;

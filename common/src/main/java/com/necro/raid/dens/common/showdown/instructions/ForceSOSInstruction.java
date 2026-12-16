@@ -89,7 +89,7 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
 
     @Override
     public void runActionEffect(@NotNull PokemonBattle battle, @NotNull MoLangRuntime runtime) {
-        if (!ModCompat.SOS_ENCOUNTERS.isLoaded()) return;
+        if (!ModCompat.SOS_ENCOUNTERS.isLoaded() || battle.getFormat().getBattleType().getActorsPerSide() == 1) return;
         List<ActiveBattlePokemon> pokemonList = battle.getSide2().getActivePokemon().stream().filter(p -> p != null && p.hasPokemon() && p.isAlive()).toList();
         if (pokemonList.size() != 1) return;
         BattlePokemon pokemon = pokemonList.getFirst().getBattlePokemon();

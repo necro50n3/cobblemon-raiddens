@@ -7,5 +7,6 @@
   - NPCs will take up a player slot, and only have one life.
   - NPCs will also only participate in a single wave in a raid adventure.
   - Custom NPCs can be registered as supports under the `raid/npc/` namespace.
+- Updated for Asymmetric Battles API 1.5.6.
 - Fixed an issue with entities in the raid den structure not spawning.
 - Added some better error handling to raid boss registration and generation.
