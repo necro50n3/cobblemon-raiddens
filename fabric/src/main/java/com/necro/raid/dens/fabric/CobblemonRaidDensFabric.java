@@ -4,14 +4,16 @@ import com.mojang.serialization.Codec;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.commands.RaidAdminCommands;
 import com.necro.raid.dens.common.commands.RaidDenCommands;
+import com.necro.raid.dens.common.commands.RaidNPCCommands;
 import com.necro.raid.dens.common.commands.RaidSpawnCommands;
 import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.data.support.NPCUnlockData;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.network.*;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.util.*;
-import com.necro.raid.dens.common.worldgen.DataAttacher;
+import com.necro.raid.dens.common.util.DataAttacher;
 import com.necro.raid.dens.fabric.advancements.FabricCriteriaTriggers;
 import com.necro.raid.dens.fabric.blocks.FabricBlocks;
 import com.necro.raid.dens.fabric.components.FabricComponents;
@@ -72,12 +74,23 @@ public class CobblemonRaidDensFabric implements ModInitializer {
             .persistent(Codec.INT)
             .syncWith(ByteBufCodecs.fromCodec(Codec.INT), AttachmentSyncPredicate.all())
         );
-        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder.persistent(ChunkQueue.CODEC));
         DataAttacher.CHUNK = DataAttacher.initialize((chunk, count) -> {
             chunk.setAttached(raidCount, count);
             chunk.setUnsaved(true);
         }, chunk -> chunk.getAttachedOrElse(raidCount, -1));
+
+        AttachmentType<ChunkQueue> levelQueue = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "level_queue"), builder -> builder.persistent(ChunkQueue.CODEC));
         DataAttacher.LEVEL = DataAttacher.initialize((level, queue) -> level.setAttached(levelQueue, queue), level -> level.getAttachedOrElse(levelQueue, new ChunkQueue()));
+
+        AttachmentType<NPCUnlockData> npcUnlockData = AttachmentRegistry.create(ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "npc_unlock_data"), builder -> builder.persistent(NPCUnlockData.CODEC).copyOnDeath());
+        DataAttacher.PLAYER = DataAttacher.initialize((player, data) -> player.setAttached(npcUnlockData, data), player -> {
+            NPCUnlockData data = player.getAttached(npcUnlockData);
+            if (data == null) {
+                data = new NPCUnlockData();
+                player.setAttached(npcUnlockData, data);
+            }
+            return data;
+        });
 
         NetworkMessages.registerPayload();
         FabricBlocks.registerBlocks();
@@ -103,6 +116,7 @@ public class CobblemonRaidDensFabric implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(RaidAdminCommands::register);
         CommandRegistrationCallback.EVENT.register(RaidDenCommands::register);
         CommandRegistrationCallback.EVENT.register(RaidSpawnCommands::register);
+        CommandRegistrationCallback.EVENT.register(RaidNPCCommands::register);
         PlayerBlockBreakEvents.BEFORE.register(RaidUtils::canBreak);
         UseBlockCallback.EVENT.register(RaidUtils::canPlace);
         UseItemCallback.EVENT.register(ModEvents::onUseItem);

@@ -26,6 +26,7 @@ import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.ComponentUtils;
+import com.necro.raid.dens.common.util.DataAttacher;
 import com.necro.raid.dens.common.util.IRaidBattle;
 import kotlin.Unit;
 import net.minecraft.ChatFormatting;
@@ -96,7 +97,7 @@ public class RaidFlareItem extends Item {
 
             RaidNPC raidNPC = null;
             if (itemStack.has(ModComponents.FLARE_SUPPORT.value())) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.get(itemStack.get(ModComponents.FLARE_SUPPORT.value()));
-            if (raidNPC == null) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.getRandom(raid.boss().getTier(), player.getRandom());
+            if (raidNPC == null) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.getRandom(raid.boss().getTier(), DataAttacher.PLAYER.get(player), player.getRandom());
             if (raidNPC == null || raidNPC.npc() == null) {
                 context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.cannot", itemStack.getDisplayName())), true);
                 return InteractionResult.FAIL;

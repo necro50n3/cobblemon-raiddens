@@ -20,7 +20,7 @@ import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.showdown.events.RaidEvents;
 import com.necro.raid.dens.common.util.RaidUtils;
 import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
-import com.necro.raid.dens.common.worldgen.DataAttacher;
+import com.necro.raid.dens.common.util.DataAttacher;
 import com.necro.raid.dens.neoforge.events.reloader.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

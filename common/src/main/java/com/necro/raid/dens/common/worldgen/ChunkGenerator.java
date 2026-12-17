@@ -2,6 +2,7 @@ package com.necro.raid.dens.common.worldgen;
 
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.data.world.ChunkQueue;
+import com.necro.raid.dens.common.util.DataAttacher;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;

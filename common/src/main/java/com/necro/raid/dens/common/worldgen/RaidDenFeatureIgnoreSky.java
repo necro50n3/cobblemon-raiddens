@@ -1,5 +1,6 @@
 package com.necro.raid.dens.common.worldgen;
 
+import com.necro.raid.dens.common.util.DataAttacher;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;

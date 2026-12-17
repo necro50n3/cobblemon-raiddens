@@ -11,7 +11,7 @@ import com.necro.raid.dens.common.data.raid.RaidTier;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
-import java.util.List;
+import java.util.Set;
 
 public class RaidNPC {
     public static final Gson GSON;
@@ -24,6 +24,7 @@ public class RaidNPC {
     private final RaidTier minTier = RaidTier.TIER_ONE;
     @SerializedName("max_tier")
     private final RaidTier maxTier = RaidTier.TIER_SEVEN;
+    private final boolean locked = false;
 
     public RaidNPC() {
         this.id = ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "dummy");
@@ -46,8 +47,12 @@ public class RaidNPC {
         return this.weight;
     }
 
-    public List<RaidTier> tiers() {
-        return List.of(Arrays.copyOfRange(RaidTier.values(), this.minTier.ordinal(), this.maxTier.ordinal() + 1));
+    public boolean isLocked() {
+        return this.locked;
+    }
+
+    public Set<RaidTier> tiers() {
+        return Set.of(Arrays.copyOfRange(RaidTier.values(), this.minTier.ordinal(), this.maxTier.ordinal() + 1));
     }
 
     static {

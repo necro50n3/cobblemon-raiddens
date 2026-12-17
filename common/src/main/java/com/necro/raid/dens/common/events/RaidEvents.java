@@ -15,7 +15,7 @@ import com.necro.raid.dens.common.items.item.RaidScannerItem;
 import com.necro.raid.dens.common.items.item.RaidShardItem;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.raids.rewards.RewardHandler;
-import com.necro.raid.dens.common.worldgen.DataAttacher;
+import com.necro.raid.dens.common.util.DataAttacher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;

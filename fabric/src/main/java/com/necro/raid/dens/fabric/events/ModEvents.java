@@ -17,7 +17,7 @@ import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.registry.generator.RaidGenerator;
 import com.necro.raid.dens.common.showdown.events.RaidEvents;
 import com.necro.raid.dens.common.worldgen.ChunkGeneratorManager;
-import com.necro.raid.dens.common.worldgen.DataAttacher;
+import com.necro.raid.dens.common.util.DataAttacher;
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.fabricmc.fabric.api.util.TriState;
