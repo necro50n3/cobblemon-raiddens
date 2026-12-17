@@ -33,6 +33,7 @@ public class FabricComponents {
         ModComponents.MIN_TIER = Holder.direct(registerComponent("min_tier", builder -> builder.persistent(RaidTier.codec())));
         ModComponents.MAX_TIER = Holder.direct(registerComponent("max_tier", builder -> builder.persistent(RaidTier.codec())));
         ModComponents.SCANNER_TARGET = Holder.direct(registerComponent("scanner_target", builder -> builder.persistent(GlobalPos.CODEC)));
+        ModComponents.FLARE_SUPPORT = Holder.direct(registerComponent("flare_support", builder -> builder.persistent(ResourceLocation.CODEC)));
     }
 
     private static <T> DataComponentType<T> registerComponent(String name, UnaryOperator<DataComponentType.Builder<T>> builderOperator) {

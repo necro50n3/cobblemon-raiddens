@@ -36,6 +36,7 @@ public class NeoForgeComponents {
         ModComponents.MIN_TIER = registerComponent("min_tier", RaidTier.codec());
         ModComponents.MAX_TIER = registerComponent("max_tier", RaidTier.codec());
         ModComponents.SCANNER_TARGET = registerComponent("scanner_target", GlobalPos.CODEC);
+        ModComponents.FLARE_SUPPORT = registerComponent("flare_support", ResourceLocation.CODEC);
     }
 
     @SuppressWarnings("unchecked")

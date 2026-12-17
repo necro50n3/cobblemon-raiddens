@@ -26,4 +26,5 @@ public class ModComponents {
     public static Holder<DataComponentType<RaidTier>> MAX_TIER;
 
     public static Holder<DataComponentType<GlobalPos>> SCANNER_TARGET;
+    public static Holder<DataComponentType<ResourceLocation>> FLARE_SUPPORT;
 }
