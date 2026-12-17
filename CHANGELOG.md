@@ -1,12 +1,6 @@
-- Added the Raid Scanner item.
-  - Right-click the scanner to scan your world for nearby raid crystals.
-  - Only raid crystals in chunks which were loaded on Version 0.14.5 or later will be detected.
-  - The raid scanner can only be repaired by using Raidite in an anvil.
-- Added the Raid Flare item.
-  - Right-click the ground with a flare while in a raid battle to summon an NPC support.
-  - NPCs will take up a player slot, and only have one life.
-  - NPCs will also only participate in a single wave in a raid adventure.
-  - Custom NPCs can be registered as supports under the `raid/npc/` namespace.
-- Updated for Asymmetric Battles API 1.5.6.
-- Fixed an issue with entities in the raid den structure not spawning.
-- Added some better error handling to raid boss registration and generation.
+- Added a `cobblemonraiddens:flare_support` item component for Raid Flares to target specific Raid NPCs.
+- Added the ability to conditionally lock certain NPCs with the `lock` boolean keyword.
+  - When `lock` is set to `false` (default), all players will be able to roll the Raid NPC with the Raid Flare.
+  - When `lock` is set to `true`, only players who have unlocked the Raid NPC will be able to roll it with the Raid Flare.
+  - Added the `/crd npc unlock` and `/crd npc lock` commands to lock/unlock Raid NPCs for a specific player.
+- Fixed incompatibility issue with Yung's API.
