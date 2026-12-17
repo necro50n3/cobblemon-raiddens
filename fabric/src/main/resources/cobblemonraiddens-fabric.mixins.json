@@ -8,7 +8,6 @@
     "ai.RCTBattleAIMixin",
     "den.LevelChunkMixin",
     "den.LevelMixin",
-    "den.StructureTemplateMixin",
     "msd.BattlePokemonStateMixin",
     "msd.CobbleEventsMixin"
   ],

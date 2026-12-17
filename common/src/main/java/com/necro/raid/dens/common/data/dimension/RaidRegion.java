@@ -4,15 +4,17 @@ import com.necro.raid.dens.common.blocks.ModBlocks;
 import com.necro.raid.dens.common.compat.ModCompat;
 import com.necro.raid.dens.common.compat.scalablelux.RaidDensScalableLuxCompat;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
-import com.necro.raid.dens.common.mixins.structure.StructureTemplateAccessor;
+import com.necro.raid.dens.common.mixins.den.StructureTemplateAccessor;
 import com.necro.raid.dens.common.mixins.structure.ThreadedLevelLightEngineAccessor;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.IRaidTeleporter;
 import com.necro.raid.dens.common.util.RaidUtils;
-import com.necro.raid.dens.common.util.StructureTemplateHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +28,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -150,7 +154,7 @@ public class RaidRegion {
         this.settings.setIgnoreEntities(true);
 
         BlockPos placeOffset = this.getOffset();
-        List<StructureTemplate.Palette> palettes = ((StructureTemplateAccessor) this.template).getPalettes();
+        List<StructureTemplate.Palette> palettes = ((com.necro.raid.dens.common.mixins.structure.StructureTemplateAccessor) this.template).getPalettes();
         List<StructureBlockInfo> blocks = this.settings.getRandomPalette(palettes, placeOffset).blocks();
         this.pendingBlocks = StructureTemplate.processBlockInfos(level, placeOffset, placeOffset, this.settings, blocks);
         this.currentIndex = 0;
@@ -201,7 +205,23 @@ public class RaidRegion {
             return manager.getOrCreate(this.structure);
         });
 
-        ((StructureTemplateHelper) template).crd_placeEntities(level, this.getOffset());
+        for(StructureTemplate.StructureEntityInfo structureEntityInfo : ((StructureTemplateAccessor) template).crd_getEntityInfoList()) {
+            CompoundTag compoundTag = structureEntityInfo.nbt.copy();
+            Vec3 vec3 = StructureTemplate.transform(structureEntityInfo.pos, Mirror.NONE, Rotation.NONE, this.getOffset());
+            Vec3 vec32 = vec3.add(this.getOffset().getX(), this.getOffset().getY(), this.getOffset().getZ());
+            ListTag listTag = new ListTag();
+            listTag.add(DoubleTag.valueOf(vec32.x));
+            listTag.add(DoubleTag.valueOf(vec32.y));
+            listTag.add(DoubleTag.valueOf(vec32.z));
+            compoundTag.put("Pos", listTag);
+            compoundTag.remove("UUID");
+            StructureTemplateAccessor.crd_createEntityIgnoreException(level, compoundTag).ifPresent((entity) -> {
+                float f = entity.rotate(Rotation.NONE);
+                f += entity.mirror(Mirror.NONE) - entity.getYRot();
+                entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
+                level.addFreshEntityWithPassengers(entity);
+            });
+        }
 
         level.setBlock(this.centre(), ModBlocks.RAID_HOME_BLOCK.value().defaultBlockState(), 2);
         ChunkPos chunkPos = new ChunkPos(this.centre());

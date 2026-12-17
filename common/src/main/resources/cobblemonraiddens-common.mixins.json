@@ -30,6 +30,7 @@
     "battlesync.SwapSideConditionsInstructionMixin",
     "battlesync.WeatherInstructionMixin",
     "den.LavaFluidMixin",
+    "den.StructureTemplateAccessor",
     "player.PCLinkMixin",
     "player.PermissiblePCLinkMixin",
     "player.PlayerExtensionsKtMixin",
