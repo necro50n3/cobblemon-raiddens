@@ -8,11 +8,8 @@ import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.BattleType;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
-import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
-import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.AsymmetricBattleBuilder;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
@@ -88,12 +85,6 @@ public class RaidFlareItem extends Item {
                 context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.cannot", itemStack.getDisplayName())), true);
                 return InteractionResult.FAIL;
             }
-            int level = 0;
-            for (Pokemon pokemon : PlayerExtensionsKt.party(player)) {
-                if (pokemon.getLevel() > level) level = pokemon.getLevel();
-            }
-            if (level == 0) return InteractionResult.FAIL;
-            level = (int) Math.min(level * 0.8, active.getBossEntity().getPokemon().getLevel());
 
             RaidNPC raidNPC = null;
             if (itemStack.has(ModComponents.FLARE_SUPPORT.value())) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.get(itemStack.get(ModComponents.FLARE_SUPPORT.value()));
@@ -116,9 +107,7 @@ public class RaidFlareItem extends Item {
             npcEntity.moveTo(clickedPos);
             npcEntity.setNoAi(true);
             raid.addNPC(npcEntity);
-
             NPCBattleActor actor = BattleParticipant.npc(npcEntity, player).toActor();
-            for (BattlePokemon pokemon : actor.getPokemonList()) pokemon.getEffectedPokemon().setLevel(level);
 
             context.getLevel().playSound(null, context.getClickedPos().above(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 0.8F, 0.8F);
             ServerTaskTracker.INSTANCE.lerp(2F, progress -> {
@@ -150,7 +139,7 @@ public class RaidFlareItem extends Item {
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
     }
 
-    private static void npcBattle(NPCBattleActor actor, PokemonBattleActor pokemon, RaidSession raid) {
+    public static void npcBattle(NPCBattleActor actor, PokemonBattleActor pokemon, RaidSession raid) {
         BattleType type = raid.boss().getBattleFormat().format().getBattleType();
         BattleSide side1 = AsymmetricBattleBuilder.createSide(type.getActorsPerSide(), actor);
         BattleSide side2 = AsymmetricBattleBuilder.createSide(type.getActorsPerSide(), pokemon);

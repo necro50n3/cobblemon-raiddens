@@ -1,11 +1,11 @@
-t.1 = q.tier < 4 ? 'corvisquire' : 'corviknight' + ' shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'pidgeotto' : 'pidgeot' + ' shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'skiploom' : 'jumpluff' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'murkrow' : 'honchkrow' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'staravia' : 'staraptor' + ' ability=intimidate shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'archen' : 'archeops' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'ledyba' : 'ledian' + ' shiny=no level=' + (q.level);
-t.8 = q.tier < 4 ? 'gligar' : 'gliscor' + ' shiny=no level=' + (q.level);
+t.1 = (q.tier < 4 ? 'corvisquire' : 'corviknight') + ' shiny=no level=' + (q.level);
+t.2 = (q.tier < 4 ? 'pidgeotto' : 'pidgeot') + ' shiny=no level=' + (q.level);
+t.3 = (q.tier < 4 ? 'skiploom' : 'jumpluff') + ' shiny=no level=' + (q.level);
+t.4 = (q.tier < 4 ? 'murkrow' : 'honchkrow') + ' shiny=no level=' + (q.level);
+t.5 = (q.tier < 4 ? 'staravia' : 'staraptor') + ' ability=intimidate shiny=no level=' + (q.level);
+t.6 = (q.tier < 4 ? 'archen' : 'archeops') + ' shiny=no level=' + (q.level);
+t.7 = (q.tier < 4 ? 'ledyba' : 'ledian') + ' shiny=no level=' + (q.level);
+t.8 = (q.tier < 4 ? 'gligar' : 'gliscor') + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7, t.8);

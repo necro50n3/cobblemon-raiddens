@@ -229,6 +229,10 @@ public class CustomRaidRegistries {
             String properties = SCRIPT_REGISTRY.parse(script, "properties", String.class);
             return new ShowdownEvents.ForceSOSShowdownEvent(properties);
         });
+        SCRIPT_REGISTRY.register("raid_npc", script -> {
+            String npc = SCRIPT_REGISTRY.parse(script, "npc", String.class, null);
+            return new RaidEvents.SpawnNPCEvent(npc != null ? ResourceLocation.tryParse(npc) : null);
+        });
     }
 
     private static void registerNodes() {

@@ -1,11 +1,11 @@
-t.1 = q.tier < 4 ? 'clefairy' : 'clefable' + ' shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'snubbull' : 'granbull' + ' ability=intimidate shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'eevee' : 'sylveon' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'fidough' : 'dachsbun' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'togetic' : 'togekiss' + ' shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'tinkatuff' : 'tinkaton' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'vulpix' : 'ninetales ability=snowwarning' + ' alolan shiny=no level=' + (q.level);
-t.8 = q.tier < 4 ? 'cottonee' : 'whimsicott' + ' shiny=no level=' + (q.level);
+t.1 = (q.tier < 4 ? 'clefairy' : 'clefable') + ' shiny=no level=' + (q.level);
+t.2 = (q.tier < 4 ? 'snubbull' : 'granbull') + ' ability=intimidate shiny=no level=' + (q.level);
+t.3 = (q.tier < 4 ? 'eevee' : 'sylveon') + ' shiny=no level=' + (q.level);
+t.4 = (q.tier < 4 ? 'fidough' : 'dachsbun') + ' shiny=no level=' + (q.level);
+t.5 = (q.tier < 4 ? 'togetic' : 'togekiss') + ' shiny=no level=' + (q.level);
+t.6 = (q.tier < 4 ? 'tinkatuff' : 'tinkaton') + ' shiny=no level=' + (q.level);
+t.7 = (q.tier < 4 ? 'vulpix' : 'ninetales ability=snowwarning') + ' alolan shiny=no level=' + (q.level);
+t.8 = (q.tier < 4 ? 'cottonee' : 'whimsicott') + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7, t.8);

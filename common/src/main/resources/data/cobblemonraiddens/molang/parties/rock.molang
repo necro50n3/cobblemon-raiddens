@@ -1,10 +1,10 @@
-t.1 = q.tier < 4 ? 'cranidos' : 'rampardos' + ' shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'naclstack' : 'garganacl' + ' shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'tyrunt' : 'tyrantrum' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'carkol' : 'coalossal' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'rhydon' : 'rhyhorn' + ' shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'chewtle' : 'drednaw' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'rockruff' : 'lycanroc wolf_form=midday' + ' shiny=no level=' + (q.level);
+t.1 = (q.tier < 4 ? 'cranidos' : 'rampardos') + ' shiny=no level=' + (q.level);
+t.2 = (q.tier < 4 ? 'naclstack' : 'garganacl') + ' shiny=no level=' + (q.level);
+t.3 = (q.tier < 4 ? 'tyrunt' : 'tyrantrum') + ' shiny=no level=' + (q.level);
+t.4 = (q.tier < 4 ? 'carkol' : 'coalossal') + ' shiny=no level=' + (q.level);
+t.5 = (q.tier < 4 ? 'rhydon' : 'rhyhorn') + ' shiny=no level=' + (q.level);
+t.6 = (q.tier < 4 ? 'chewtle' : 'drednaw') + ' shiny=no level=' + (q.level);
+t.7 = (q.tier < 4 ? 'rockruff' : 'lycanroc wolf_form=midday') + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7);

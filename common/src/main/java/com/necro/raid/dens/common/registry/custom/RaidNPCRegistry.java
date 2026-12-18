@@ -18,10 +18,10 @@ public class RaidNPCRegistry extends FrozenRegistry<ResourceLocation, RaidNPC> {
         super.register(id, entry);
     }
 
-    public @Nullable RaidNPC getRandom(RaidTier tier, NPCUnlockData data, RandomSource random) {
+    public @Nullable RaidNPC getRandom(RaidTier tier, @Nullable NPCUnlockData data, RandomSource random) {
         DoubleWeightedRandomMap<RaidNPC> weightedMap = new DoubleWeightedRandomMap<>();
         for (RaidNPC npc : this.values()) {
-            if (!npc.tiers().contains(tier) || data.isLocked(npc)) continue;
+            if (data != null && (!npc.tiers().contains(tier) || data.isLocked(npc))) continue;
             weightedMap.add(npc, npc.weight());
         }
         return weightedMap.getRandom(random).orElse(null);

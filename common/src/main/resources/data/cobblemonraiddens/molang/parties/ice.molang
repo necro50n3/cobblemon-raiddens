@@ -1,11 +1,11 @@
-t.1 = q.tier < 4 ? 'vanillish' : 'vanilluxe' + ' shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'cetoddle' : 'cetitan' + ' shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'piloswine' : 'mamoswine' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'snover' : 'abomasnow' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'crabrawler' : 'crabominable' + ' shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'shellder' : 'cloyster' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'snorunt' : 'glalie' + ' shiny=no level=' + (q.level);
-t.8 = q.tier < 4 ? 'eevee' : 'glaceon' + ' shiny=no level=' + (q.level);
+t.1 = (q.tier < 4 ? 'vanillish' : 'vanilluxe') + ' shiny=no level=' + (q.level);
+t.2 = (q.tier < 4 ? 'cetoddle' : 'cetitan') + ' shiny=no level=' + (q.level);
+t.3 = (q.tier < 4 ? 'piloswine' : 'mamoswine') + ' shiny=no level=' + (q.level);
+t.4 = (q.tier < 4 ? 'snover' : 'abomasnow') + ' shiny=no level=' + (q.level);
+t.5 = (q.tier < 4 ? 'crabrawler' : 'crabominable') + ' shiny=no level=' + (q.level);
+t.6 = (q.tier < 4 ? 'shellder' : 'cloyster') + ' shiny=no level=' + (q.level);
+t.7 = (q.tier < 4 ? 'snorunt' : 'glalie') + ' shiny=no level=' + (q.level);
+t.8 = (q.tier < 4 ? 'eevee' : 'glaceon') + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7, t.8);

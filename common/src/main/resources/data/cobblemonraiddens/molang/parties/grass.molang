@@ -1,12 +1,12 @@
-t.1 = q.tier < 4 ? 'shroomish' : 'breloom' + ' shiny=no level=' + (q.level);
-t.2 = q.tier < 4 ? 'petilil' : 'lilligant' + ' shiny=no level=' + (q.level);
-t.3 = q.tier < 4 ? 'fomantis' : 'lurantis' + ' shiny=no level=' + (q.level);
-t.4 = q.tier < 4 ? 'weepinbell' : 'victreebel' + ' shiny=no level=' + (q.level);
-t.5 = q.tier < 4 ? 'ferroseed' : 'ferrothorn' + ' shiny=no level=' + (q.level);
-t.6 = q.tier < 4 ? 'morelull' : 'shiinotic' + ' shiny=no level=' + (q.level);
-t.7 = q.tier < 4 ? 'voltorb' : 'electrode' + ' hisuian shiny=no level=' + (q.level);
-t.8 = q.tier < 4 ? 'swadloon' : 'leavanny' + ' shiny=no level=' + (q.level);
-t.9 = q.tier < 4 ? 'dolliv' : 'arboliva' + ' shiny=no level=' + (q.level);
+t.1 = (q.tier < 4 ? 'shroomish' : 'breloom') + ' shiny=no level=' + (q.level);
+t.2 = (q.tier < 4 ? 'petilil' : 'lilligant') + ' shiny=no level=' + (q.level);
+t.3 = (q.tier < 4 ? 'fomantis' : 'lurantis') + ' shiny=no level=' + (q.level);
+t.4 = (q.tier < 4 ? 'weepinbell' : 'victreebel') + ' shiny=no level=' + (q.level);
+t.5 = (q.tier < 4 ? 'ferroseed' : 'ferrothorn') + ' shiny=no level=' + (q.level);
+t.6 = (q.tier < 4 ? 'morelull' : 'shiinotic') + ' shiny=no level=' + (q.level);
+t.7 = (q.tier < 4 ? 'voltorb' : 'electrode') + ' hisuian shiny=no level=' + (q.level);
+t.8 = (q.tier < 4 ? 'swadloon' : 'leavanny') + ' shiny=no level=' + (q.level);
+t.9 = (q.tier < 4 ? 'dolliv' : 'arboliva') + ' shiny=no level=' + (q.level);
 
 loop(q.party_size, {
   t.roll = q.random(t.1, t.2, t.3, t.4, t.5, t.6, t.7, t.8, t.9);
