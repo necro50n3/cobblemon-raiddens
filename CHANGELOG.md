@@ -3,4 +3,5 @@
   - When `lock` is set to `false` (default), all players will be able to roll the Raid NPC with the Raid Flare.
   - When `lock` is set to `true`, only players who have unlocked the Raid NPC will be able to roll it with the Raid Flare.
   - Added the `/crd npc unlock` and `/crd npc lock` commands to lock/unlock Raid NPCs for a specific player.
+- Fixed issue preventing players from using Raid Flares in survival.
 - Fixed incompatibility issue with Yung's API.

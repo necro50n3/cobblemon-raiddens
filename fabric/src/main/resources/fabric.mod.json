@@ -53,6 +53,7 @@
         "minecraft": "${minecraft_version}",
         "cobblemon": ">=${cobblemon_version}",
         "geckolib": ">=${geckolib_version}",
+        "cloth-config": "*",
         "asymmetricbattles": ">=${asymmetricbattles_version}"
     },
     "suggests": {

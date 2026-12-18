@@ -41,6 +41,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.cobblemonraiddens]]
+modId = "cloth-config"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.cobblemonraiddens]]
 modId = "asymmetricbattles"
 mandatory = true
 versionRange = "[${asymmetricbattles_version},)"

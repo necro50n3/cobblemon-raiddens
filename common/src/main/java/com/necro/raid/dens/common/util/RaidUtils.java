@@ -14,6 +14,7 @@ import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.data.dimension.RaidRegion;
 import com.necro.raid.dens.common.dimensions.ModDimensions;
 import com.necro.raid.dens.common.items.ItemTags;
+import com.necro.raid.dens.common.items.ModItems;
 import com.necro.raid.dens.common.network.RaidDenNetworkMessages;
 import com.necro.raid.dens.common.party.RaidStoreFactory;
 import com.necro.raid.dens.common.raids.RaidInstance;
@@ -159,7 +160,7 @@ public class RaidUtils {
 
     @SuppressWarnings("unused")
     public static boolean cannotPlace(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        return RaidUtils.isRaidDimension(level) && !player.isCreative() && !(level.getBlockState(hitResult.getBlockPos()).is(BlockTags.CAN_INTERACT));
+        return !player.getItemInHand(hand).is(ModItems.RAID_FLARE) && RaidUtils.isRaidDimension(level) && !player.isCreative() && !(level.getBlockState(hitResult.getBlockPos()).is(BlockTags.CAN_INTERACT));
     }
 
     @SuppressWarnings("unused")
