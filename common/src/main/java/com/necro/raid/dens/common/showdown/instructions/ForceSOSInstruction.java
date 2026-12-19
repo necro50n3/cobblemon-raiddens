@@ -27,6 +27,9 @@ import com.necro.asymmetric.battles.common.util.IBattleSpawn;
 import com.necro.asymmetric.battles.common.util.PokemonLocatorUtils;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.compat.ModCompat;
+import com.necro.raid.dens.common.raids.RaidInstance;
+import com.necro.raid.dens.common.raids.RaidSession;
+import com.necro.raid.dens.common.util.IRaidBattle;
 import kotlin.Pair;
 import kotlin.Unit;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -126,15 +129,21 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
         battle.dispatch(() -> {
             if (pokemon.getFaintedAt() != null) return this.fail(battle, pokemon);
 
+            RaidSession session = ((IRaidBattle) battle).crd_getRaidSession();
+            RaidInstance raid = session != null ? session.getActive() : null;
+            if (raid == null) return this.fail(battle, pokemon);
+
             PokemonEntity entity = pokemon.getEntity();
             if (entity == null) return this.fail(battle, pokemon);
             LivingEntity trainer;
             BattleActor actor = battle.getSide1().getActors()[0];
             if (actor instanceof EntityBackedBattleActor<?> entityActor && entityActor.getEntity() != null && !actor.getActivePokemon().isEmpty()) trainer = entityActor.getEntity();
             else return this.fail(battle, pokemon);
+
             Pair<ServerLevel, Vec3> trainerActivePos = actor.getActivePokemon().getFirst().getPosition();
             int otherSide = pokemon.getActor() == battle.getSide2().getActors()[0] ? 4 : 2;
 
+            if (this.properties.getLevel() == null) this.properties.setLevel(raid.getActive().getBossEntity().getPokemon().getLevel());
             Pokemon spawn = trainer instanceof ServerPlayer player ? this.properties.create(player) : this.properties.create();
             Vec3 spawnPos = this.getSendOutPosition(battle, spawn, otherSide);
             if (spawnPos == null) spawnPos = entity.position();
@@ -147,10 +156,12 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
             ((IBattleSpawn) spawn).aba_setBattleSpawn();
             newEntity.setDrops(new DropTable());
 
-            PokemonBattleActor wildActor = BattleParticipant.wild(newEntity).toActor();
-            AsymmetricAPI.setMultiBattleActor(wildActor, battle, otherSide);
             newEntity.setBattleId(battle.getBattleId());
-            ShowdownService.Companion.getService().send(battle.getBattleId(), new String[]{">p" + otherSide + " move " + newEntity.getRandom().nextInt(1, spawn.getMoveSet().getMoves().size() + 1)});
+            raid.updateBattleContext(null, b -> {
+                PokemonBattleActor wildActor = BattleParticipant.wild(newEntity).toActor();
+                AsymmetricAPI.setMultiBattleActor(wildActor, b, otherSide);
+                ShowdownService.Companion.getService().send(b.getBattleId(), new String[]{">p" + otherSide + " move " + newEntity.getRandom().nextInt(1, spawn.getMoveSet().getMoves().size() + 1)});
+            });
 
             battle.broadcastChatMessage(Component.translatable("sosencounters.battle.sos.success", newEntity.getDisplayName()));
             return new UntilDispatch(() -> !this.holds.contains("effects"));
