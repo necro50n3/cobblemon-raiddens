@@ -39,7 +39,7 @@ class RaidPartyProvider : NPCPartyProvider {
         script = json.asJsonObject.get("script").asString.asIdentifierDefaultingNamespace()
     }
 
-    override fun provide(npc: NPCEntity, i: Int, players: List<ServerPlayer>): NPCPartyStore {
+    override fun provide(npc: NPCEntity, level: Int, players: List<ServerPlayer>): NPCPartyStore {
         val runtime = MoLangRuntime().setup().withQueryValue("npc", npc.struct)
 
         val player = players.first()
@@ -57,9 +57,7 @@ class RaidPartyProvider : NPCPartyProvider {
         val battle = BattleRegistry.getBattleByParticipatingPlayer(player) ?: return finalize(runtime, npcParty)
         val raid = (battle as IRaidBattle).crd_getRaidSession() ?: return finalize(runtime, npcParty)
         val activeLevel = raid.active?.bossEntity?.pokemon?.level ?: 100
-
-        val level = min((player.party().maxOf { it.level } * 0.8).toInt(), activeLevel)
-        runtime.withQueryValue("level", DoubleValue(level))
+        runtime.withQueryValue("level", DoubleValue(min((player.party().maxOf { it.level } * 0.8).toInt(), activeLevel)))
 
         runtime.withQueryValue("tier", DoubleValue(raid.boss().tier.ordinal + 1))
         runtime.withQueryValue("type", StringValue(raid.boss().type.serializedName))
