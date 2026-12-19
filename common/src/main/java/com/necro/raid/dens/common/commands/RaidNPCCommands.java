@@ -7,6 +7,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.necro.raid.dens.common.commands.permission.RaidDenPermission;
+import com.necro.raid.dens.common.data.support.NPCUnlockData;
 import com.necro.raid.dens.common.data.support.RaidNPC;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.DataAttacher;
@@ -76,7 +77,8 @@ public class RaidNPCCommands {
     }
 
     private static int unlockAllNPCs(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-        return modifyNPCData(context, player, CustomRaidRegistries.RAID_NPC_REGISTRY.values(), data -> DataAttacher.PLAYER.get(player).add(data),
+        NPCUnlockData unlockData = DataAttacher.PLAYER.get(player);
+        return modifyNPCData(context, player, CustomRaidRegistries.RAID_NPC_REGISTRY.values(), unlockData::add,
             Component.translatable("message.cobblemonraiddens.npc.unlock_all.source", player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.unlock_all.player")
         );
@@ -95,7 +97,7 @@ public class RaidNPCCommands {
     }
 
     private static int lockAllNPCs(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-        return modifyNPCData(context, player, CustomRaidRegistries.RAID_NPC_REGISTRY.values(), data -> DataAttacher.PLAYER.get(player).remove(data),
+        return modifyAllNPCData(context, player, data -> data.removeAll(CustomRaidRegistries.RAID_NPC_REGISTRY.keySet()),
             Component.translatable("message.cobblemonraiddens.npc.lock_all.source", player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.lock_all.player")
         );
@@ -116,6 +118,14 @@ public class RaidNPCCommands {
     private static int modifyNPCData(CommandContext<CommandSourceStack> context, ServerPlayer player, Collection<RaidNPC> npcs, Consumer<ResourceLocation> consumer, Component sourceMessage, Component playerMessage) {
         if (player == null) return 0;
         npcs.forEach(npc -> { if (npc.isLocked()) consumer.accept(npc.id()); });
+        context.getSource().sendSystemMessage(sourceMessage);
+        player.sendSystemMessage(playerMessage);
+        return 1;
+    }
+
+    private static int modifyAllNPCData(CommandContext<CommandSourceStack> context, ServerPlayer player, Consumer<NPCUnlockData> consumer, Component sourceMessage, Component playerMessage) {
+        if (player == null) return 0;
+        consumer.accept(DataAttacher.PLAYER.get(player));
         context.getSource().sendSystemMessage(sourceMessage);
         player.sendSystemMessage(playerMessage);
         return 1;
