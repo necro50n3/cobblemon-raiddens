@@ -1,10 +1,2 @@
-- Added a `cobblemonraiddens:flare_support` item component for Raid Flares to target specific Raid NPCs.
-- Added the ability to conditionally lock certain NPCs with the `locked` boolean keyword.
-  - When `locked` is set to `false` (default), all players will be able to roll the Raid NPC with the Raid Flare.
-  - When `locked` is set to `true`, only players who have unlocked the Raid NPC will be able to roll it with the Raid Flare.
-  - Added the `/crd npc unlock` and `/crd npc lock` commands to lock/unlock Raid NPCs for a specific player.
-- Added a `raid_npc` script to summon a Raid NPC to help in the raid battle.
-- Fixed issue preventing players from using Raid Flares in survival.
-- Fixed issue with Raid NPC Pokemon sometimes having the incorrect form.
-- Fixed some incorrect Raid NPC textures.
-- Fixed incompatibility issue with Yung's API.
+- Readded cloth config as an included dependency (why did I remove it).
+- Pokemon spawned from the SOS script are now added to every active raid battle.
