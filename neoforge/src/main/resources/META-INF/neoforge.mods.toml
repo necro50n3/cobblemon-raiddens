@@ -41,7 +41,7 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.cobblemonraiddens]]
-modId = "cloth-config"
+modId = "cloth_config"
 mandatory = true
 versionRange = "[0,)"
 ordering = "AFTER"

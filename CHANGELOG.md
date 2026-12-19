@@ -1,2 +1,1 @@
-- Readded cloth config as an included dependency (why did I remove it).
-- Pokemon spawned from the SOS script are now added to every active raid battle.
+- Why does cloth config have a different mod id on NeoForge.
