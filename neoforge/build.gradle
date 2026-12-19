@@ -50,7 +50,7 @@ dependencies {
     modImplementation "software.bernie.geckolib:geckolib-neoforge-$geckolib_version"
     modImplementation "com.necro.asymmetric.battles:asymmetricbattles-neoforge:$asymmetricbattles_version"
     modRuntimeOnly "com.necro.sos.encounters:sosencounters-neoforge:$sosencounters_version"
-    modApi "me.shedaniel.cloth:cloth-config-neoforge:$cloth_config_version"
+    include(modApi "me.shedaniel.cloth:cloth-config-neoforge:$cloth_config_version")
 
     modRuntimeOnly "maven.modrinth:jade:$jade_version+neoforge"
     // modRuntimeOnly "lol.bai:badpackets:neo-$rootProject.badpackets_version"
