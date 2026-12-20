@@ -85,7 +85,7 @@ public record RaidChallengePacket(int targetedEntityId, UUID selectedPokemonId) 
             player.displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.raid.has_fainted"), true);
             return;
         }
-        else if (raid.boss().getMaxPlayers() != -1 && active.getBattles().size() >= raid.boss().getMaxPlayers()) {
+        else if (raid.boss().getMaxPlayers() > -1 && active.getBattles().size() >= raid.boss().getMaxPlayers()) {
             player.displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.raid.lobby_is_full"), true);
             return;
         }

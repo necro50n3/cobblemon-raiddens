@@ -5,7 +5,6 @@
 build/
 out/
 classes/
-run/
 lib/
 /.architectury-transformer
 

@@ -173,7 +173,7 @@ public class RaidEvents {
     public record SpawnNPCEvent(@Nullable ResourceLocation npc) implements BroadcastingRaidEvent {
         @Override
         public void execute(RaidContext context) {
-            if (context.raid().session().getPlayerCount() >= context.raid().session().boss().getMaxPlayers()) return;
+            if (context.raid().session().boss().getMaxPlayers() > -1 && context.raid().session().getPlayerCount() >= context.raid().session().boss().getMaxPlayers()) return;
             ServerPlayer host = context.player();
             if (host == null) return;
             RaidNPC raidNPC = null;
