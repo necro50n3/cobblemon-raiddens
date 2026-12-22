@@ -25,6 +25,7 @@ public class RaidBossReloadImpl extends AbstractReloadImpl {
         boss.applyDefaults();
         CustomRaidRegistries.RAID_REGISTRY.register(boss);
         RaidGenerator.INSTANCE.add(boss.getReward().getSpecies());
+        RaidGenerator.INSTANCE.add(boss.getId().getPath());
     }
 
     @Override

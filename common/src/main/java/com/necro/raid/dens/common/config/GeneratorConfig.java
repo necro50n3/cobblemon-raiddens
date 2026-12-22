@@ -27,6 +27,23 @@ public class GeneratorConfig implements ConfigData {
     @Comment("A list of Pokémon labels to blacklist from encounters.")
     public String[] label_blacklist = { "legendary", "mythical", "ultra_beast", "paradox" };
 
+    @Comment("The list of forms to generate raids for.")
+    public String[] forms_list = {
+        "alola",
+        "galar",
+        "hisui",
+        "paldea",
+        "mega",
+        "mega-x",
+        "mega-y",
+        "mega-z",
+        "primal",
+        "gmax",
+        "lumoran",
+        "alatian",
+        "dawnian"
+    };
+
     @Comment("Tier definitions based on a Pokémon's Base Stat Total.")
     public int tier_one_bst_threshold = 0;
     public int tier_two_bst_threshold = 256;

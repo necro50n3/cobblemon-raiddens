@@ -1,1 +1,2 @@
-- Why does cloth config have a different mod id on NeoForge.
+- Added support for Pokemon forms for the raid boss generator.
+- Fixed an issue with the raid flare when the number of max players was set to -1.

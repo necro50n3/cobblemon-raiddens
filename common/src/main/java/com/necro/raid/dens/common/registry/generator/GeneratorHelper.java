@@ -10,10 +10,12 @@ public class GeneratorHelper {
     public static Set<String> WHITELIST = new HashSet<>();
     public static Set<String> BLACKLIST = new HashSet<>();
     public static Set<String> LABELS = new HashSet<>();
+    public static Set<String> FORMS = new HashSet<>();
 
     public static void init() {
         WHITELIST.addAll(List.of(CobblemonRaidDens.GENERATOR_CONFIG.pokemon_whitelist));
         BLACKLIST.addAll(List.of(CobblemonRaidDens.GENERATOR_CONFIG.pokemon_blacklist));
         LABELS.addAll(List.of(CobblemonRaidDens.GENERATOR_CONFIG.label_blacklist));
+        FORMS.addAll(List.of(CobblemonRaidDens.GENERATOR_CONFIG.forms_list));
     }
 }
