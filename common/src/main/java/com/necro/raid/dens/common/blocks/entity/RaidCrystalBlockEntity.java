@@ -426,9 +426,9 @@ public class RaidCrystalBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public boolean isFull() {
-        RaidBoss boss = this.getRaidBoss();
-        if (boss == null) return true;
-        return boss.getMaxPlayers() >= -1 && this.getPlayerCount() >= boss.getMaxPlayers();
+        RaidSession raid = RaidHelper.ACTIVE_RAIDS.get(this.getUuid());
+        if (raid == null) return false;
+        return raid.isFull();
     }
 
     public boolean hasStartedAdventure() {

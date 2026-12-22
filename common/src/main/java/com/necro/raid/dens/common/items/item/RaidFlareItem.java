@@ -76,7 +76,7 @@ public class RaidFlareItem extends Item {
                 return InteractionResult.FAIL;
             }
             RaidSession raid = ((IRaidBattle) battle).crd_getRaidSession();
-            if (raid.boss().getMaxPlayers() > -1 && raid.getPlayerCount() >= raid.boss().getMaxPlayers()) {
+            if (raid.isFull()) {
                 context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage("message.cobblemonraiddens.raid_flare.max_players"), true);
                 return InteractionResult.FAIL;
             }

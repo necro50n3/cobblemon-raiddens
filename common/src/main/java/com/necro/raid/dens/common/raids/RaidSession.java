@@ -239,6 +239,10 @@ public class RaidSession {
         return this.activePlayers.size() + this.activeNPCs.size();
     }
 
+    public boolean isFull() {
+        return this.boss.getMaxPlayers() >= 0 && this.getPlayerCount() >= this.boss.getMaxPlayers();
+    }
+
     public boolean hasFailed(ServerPlayer player) {
         return this.failedPlayers.contains(player.getUUID());
     }
