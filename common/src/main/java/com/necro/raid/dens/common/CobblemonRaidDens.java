@@ -2,6 +2,8 @@ package com.necro.raid.dens.common;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
+import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.entity.SpawnEvent;
@@ -45,6 +47,7 @@ import org.slf4j.LoggerFactory;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.StreamSupport;
 
 public class CobblemonRaidDens {
     public static final String MOD_ID = "cobblemonraiddens";
@@ -135,6 +138,14 @@ public class CobblemonRaidDens {
         });
         CobblemonEvents.BATTLE_ENDED.subscribe(Priority.HIGHEST, event -> {
             raidFailEvent(event.getBattle(), false);
+            return Unit.INSTANCE;
+        });
+        CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.HIGHEST, event -> {
+            if (event.getBattle().getEnded() || event.getKilled().getActor().getType() != ActorType.PLAYER) return Unit.INSTANCE;
+            else if (StreamSupport.stream(event.getBattle().getActors().spliterator(), false).anyMatch(actor -> actor.getType() == ActorType.PLAYER)) return Unit.INSTANCE;
+            event.getBattle().getActors().forEach(actor -> {
+                if (actor instanceof AIBattleActor aiActor) aiActor.onChoiceRequested();
+            });
             return Unit.INSTANCE;
         });
         PlatformEvents.SERVER_PLAYER_LOGOUT.subscribe(Priority.HIGHEST, event -> {
