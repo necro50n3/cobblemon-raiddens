@@ -10,6 +10,7 @@ import com.cobblemon.mod.common.battles.BattleType;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
 import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
+import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.AsymmetricBattleBuilder;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
@@ -17,6 +18,7 @@ import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.data.raid.RaidBattleFormat;
 import com.necro.raid.dens.common.data.support.RaidNPC;
+import com.necro.raid.dens.common.data.support.RaidPartyProvider;
 import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.events.UseRaidFlareEvent;
 import com.necro.raid.dens.common.raids.RaidInstance;
@@ -106,6 +108,7 @@ public class RaidFlareItem extends Item {
             npcEntity.setNpc(npc);
             npcEntity.moveTo(clickedPos);
             npcEntity.setNoAi(true);
+            if (npc.getParty().isStatic()) npcEntity.setParty(npc.getParty().provide(npcEntity, RaidPartyProvider.Companion.calculateLevel(PlayerExtensionsKt.party(player), active.getBossEntity().getPokemon().getLevel()), List.of(player)));
             raid.addNPC(npcEntity);
             NPCBattleActor actor = BattleParticipant.npc(npcEntity, player).toActor();
 

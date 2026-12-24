@@ -9,6 +9,7 @@ import com.cobblemon.mod.common.api.molang.MoLangFunctions.setup
 import com.cobblemon.mod.common.api.npc.NPCPartyProvider
 import com.cobblemon.mod.common.api.scripting.CobblemonScripts
 import com.cobblemon.mod.common.api.storage.party.NPCPartyStore
+import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore
 import com.cobblemon.mod.common.battles.BattleRegistry
 import com.cobblemon.mod.common.entity.npc.NPCEntity
 import com.cobblemon.mod.common.util.asIdentifierDefaultingNamespace
@@ -28,6 +29,10 @@ class RaidPartyProvider : NPCPartyProvider {
 
         fun init() {
             NPCPartyProvider.types[TYPE] = ::RaidPartyProvider
+        }
+
+        fun calculateLevel(playerParty: PlayerPartyStore, maxLevel: Int): Int {
+            return min((playerParty.maxOf { it.level } * 0.8).toInt(), maxLevel)
         }
     }
 
@@ -57,7 +62,7 @@ class RaidPartyProvider : NPCPartyProvider {
         val battle = BattleRegistry.getBattleByParticipatingPlayer(player) ?: return finalize(runtime, npcParty)
         val raid = (battle as IRaidBattle).crd_getRaidSession() ?: return finalize(runtime, npcParty)
         val activeLevel = raid.active?.bossEntity?.pokemon?.level ?: 100
-        runtime.withQueryValue("level", DoubleValue(min((player.party().maxOf { it.level } * 0.8).toInt(), activeLevel)))
+        runtime.withQueryValue("level", DoubleValue(calculateLevel(player.party(), activeLevel)))
 
         runtime.withQueryValue("tier", DoubleValue(raid.boss().tier.ordinal + 1))
         runtime.withQueryValue("type", StringValue(raid.boss().type.serializedName))

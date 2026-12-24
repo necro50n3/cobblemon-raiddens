@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.Set;
 
 public class RaidNPC {
-    public static final Gson GSON;
+    public static final Gson GSON = new GsonBuilder().registerTypeAdapter(ResourceLocation.class, IdentifierAdapter.INSTANCE).create();
 
     private transient ResourceLocation id;
 
@@ -53,9 +53,5 @@ public class RaidNPC {
 
     public Set<RaidTier> tiers() {
         return Set.of(Arrays.copyOfRange(RaidTier.values(), this.minTier.ordinal(), this.maxTier.ordinal() + 1));
-    }
-
-    static {
-        GSON = new GsonBuilder().registerTypeAdapter(ResourceLocation.class, IdentifierAdapter.INSTANCE).create();
     }
 }
