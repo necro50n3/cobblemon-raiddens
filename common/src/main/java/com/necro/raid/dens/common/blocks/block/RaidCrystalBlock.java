@@ -134,8 +134,9 @@ public class RaidCrystalBlock extends BaseEntityBlock {
         if (raidCrystal.getRaidBoss().getKey().isEmpty() && !CobblemonRaidDens.TIER_CONFIG.get(blockState.getValue(RAID_TIER)).requiresKey()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         else if (!this.handleKey(player, raidCrystal, itemStack)) return ItemInteractionResult.FAIL;
 
+        int count = raidCrystal.getRaidBoss().getKey().isEmpty() ? 1 : raidCrystal.getRaidBoss().getKey().count();
         boolean success = this.startOrJoinRaid(player, blockState, raidCrystal, itemStack);
-        if (success) itemStack.consume(1, player);
+        if (success) itemStack.consume(count, player);
         return success ? ItemInteractionResult.CONSUME : ItemInteractionResult.FAIL;
     }
 
@@ -235,7 +236,7 @@ public class RaidCrystalBlock extends BaseEntityBlock {
             if (blockEntity.isOpen()) return true;
             else if (!key.matches(itemStack)) {
                 Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(key.item()));
-                MutableComponent component = Component.translatable(key.id().isEmpty() ? "message.cobblemonraiddens.raid.no_unique_key" : "message.cobblemonraiddens.raid.no_unique_key_with_component", item.getDefaultInstance().getDisplayName());
+                MutableComponent component = Component.translatable(key.id().isEmpty() ? "message.cobblemonraiddens.raid.no_unique_key" : "message.cobblemonraiddens.raid.no_unique_key_with_component", key.count(), item.getDefaultInstance().getDisplayName());
                 player.displayClientMessage(ComponentUtils.getSystemMessage(component), true);
                 return false;
             }

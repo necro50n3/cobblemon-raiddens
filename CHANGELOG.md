@@ -1,4 +1,5 @@
 - Added support for Pokemon forms for the raid boss generator.
+- Added an optional `count` field to the Unique Key raid boss property to define how many keys the player needs to enter the raid.
 - Expanded Raid NPCs to allow registering RCT Trainers.
 - Fixed an issue with the raid flare when the number of max players was set to -1.
 - Fixed an issue with battles with raid NPCs hanging when a player faints.
