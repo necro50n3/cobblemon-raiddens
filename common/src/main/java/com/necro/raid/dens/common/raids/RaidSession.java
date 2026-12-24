@@ -2,7 +2,6 @@ package com.necro.raid.dens.common.raids;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleRegistry;
-import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.net.messages.client.storage.party.SetPartyReferencePacket;
 import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.raid.dens.common.CobblemonRaidDens;
@@ -24,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,7 +38,7 @@ public class RaidSession {
     private final boolean isInDen;
 
     private final List<ServerPlayer> activePlayers;
-    private final List<NPCEntity> activeNPCs;
+    private final List<LivingEntity> activeNPCs;
     private final Set<UUID> failedPlayers;
     private final Set<UUID> failedNPCs;
     private int sharedLives;
@@ -137,7 +137,7 @@ public class RaidSession {
         return this.activePlayers;
     }
 
-    public List<NPCEntity> activeNPCs() {
+    public List<LivingEntity> activeNPCs() {
         return this.activeNPCs;
     }
 
@@ -208,21 +208,21 @@ public class RaidSession {
         this.removePlayer(player, battle, true);
     }
 
-    public void addNPC(NPCEntity npc) {
+    public void addNPC(LivingEntity npc) {
         this.activeNPCs.add(npc);
     }
 
-    public void addNPCBattle(NPCEntity npc, PokemonBattle battle) {
+    public void addNPCBattle(LivingEntity npc, PokemonBattle battle) {
         this.playerLives.putIfAbsent(npc.getUUID(), 1);
         this.damageTracker.put(npc.getUUID(), new DamageRecord(0F, 0F));
         if (this.activeRaid != null) this.activeRaid.addNPC(npc, battle);
     }
 
-    public void removeNPC(NPCEntity npc) {
+    public void removeNPC(LivingEntity npc) {
         this.activeNPCs.remove(npc);
     }
 
-    public void removeNPC(NPCEntity npc, @Nullable PokemonBattle battle, boolean ignoreLives) {
+    public void removeNPC(LivingEntity npc, @Nullable PokemonBattle battle, boolean ignoreLives) {
         if (this.raidState != RaidState.NOT_STARTED && (ignoreLives || this.loseLife(npc.getUUID()))) this.failedNPCs.add(npc.getUUID());
         if (this.activeRaid != null) this.activeRaid.removeNPC(battle, ignoreLives);
     }

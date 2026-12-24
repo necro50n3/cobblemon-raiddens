@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.*;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.mojang.datafixers.util.Function3;
+import com.necro.raid.dens.common.util.IRaidAccessor;
 import com.necro.raid.dens.common.util.IRaidBattle;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -29,6 +30,7 @@ public class RCTBattleAIImpl {
                               CallbackInfoReturnable<ShowdownActionResponse> cir
     ) {
         if (!((IRaidBattle) pokemon.getBattle()).crd_isRaid()) return;
+        else if (pokemon.getBattlePokemon() != null && pokemon.getBattlePokemon().getEntity() != null && !((IRaidAccessor) pokemon.getBattlePokemon().getEntity()).crd_isRaidBoss()) return;
         else if (moveset == null) {
             cir.setReturnValue(PassActionResponse.INSTANCE);
             return;
@@ -49,17 +51,18 @@ public class RCTBattleAIImpl {
         list.sort(Map.Entry.comparingByValue(Comparator.reverseOrder()));
         InBattleMove bestMove = list.getFirst().getKey();
 
-        List<Targetable> target = bestMove.mustBeUsed() ? null
-            : bestMove.getTarget().getTargetList().invoke(pokemon);
+        List<Targetable> target = bestMove.mustBeUsed() ? null : bestMove.getTarget().getTargetList().invoke(pokemon);
+        MoveActionResponse response;
         if (target == null) {
-            cir.setReturnValue(new MoveActionResponse(bestMove.id, null, null));
+            response = new MoveActionResponse(bestMove.id, null, null);
         }
         else {
             target = new ArrayList<>(target.stream().filter(t -> !t.isAllied(pokemon)).toList());
             Collections.shuffle(target);
             ActiveBattlePokemon chosenTarget = (ActiveBattlePokemon) target.getFirst();
-            cir.setReturnValue(new MoveActionResponse(bestMove.id, chosenTarget.getPNX(), null));
+            response = new MoveActionResponse(bestMove.id, chosenTarget.getPNX(), null);
         }
+        cir.setReturnValue(response);
     }
 
     public static void evalMove(InBattleMove move, CallbackInfoReturnable<Double> cir) {

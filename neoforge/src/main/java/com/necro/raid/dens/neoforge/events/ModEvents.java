@@ -173,7 +173,7 @@ public class ModEvents {
         event.addListener(new BossAdditionsReloadListener());
         event.addListener(new StatusEffectsReloadListener());
         event.addListener(new RaidSupportReloadListener());
-        event.addListener(new RaidNPCReloadListener());
+        event.addListener(new RaidAssisterReloadListener());
     }
 
     @SubscribeEvent

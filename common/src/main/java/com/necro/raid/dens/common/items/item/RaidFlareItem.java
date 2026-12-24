@@ -2,23 +2,20 @@ package com.necro.raid.dens.common.items.item;
 
 import com.cobblemon.mod.common.CobblemonEntities;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
-import com.cobblemon.mod.common.api.npc.NPCClass;
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
+import com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor;
 import com.cobblemon.mod.common.api.scheduling.ServerTaskTracker;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.BattleType;
 import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
-import com.cobblemon.mod.common.entity.npc.NPCBattleActor;
-import com.cobblemon.mod.common.entity.npc.NPCEntity;
-import com.cobblemon.mod.common.util.PlayerExtensionsKt;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.AsymmetricBattleBuilder;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.components.ModComponents;
 import com.necro.raid.dens.common.data.raid.RaidBattleFormat;
-import com.necro.raid.dens.common.data.support.RaidNPC;
-import com.necro.raid.dens.common.data.support.RaidPartyProvider;
+import com.necro.raid.dens.common.data.support.RaidAssister;
 import com.necro.raid.dens.common.events.RaidEvents;
 import com.necro.raid.dens.common.events.UseRaidFlareEvent;
 import com.necro.raid.dens.common.raids.RaidInstance;
@@ -27,6 +24,7 @@ import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.ComponentUtils;
 import com.necro.raid.dens.common.util.DataAttacher;
 import com.necro.raid.dens.common.util.IRaidBattle;
+import kotlin.Pair;
 import kotlin.Unit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -40,6 +38,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -88,47 +87,47 @@ public class RaidFlareItem extends Item {
                 return InteractionResult.FAIL;
             }
 
-            RaidNPC raidNPC = null;
-            if (itemStack.has(ModComponents.FLARE_SUPPORT.value())) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.get(itemStack.get(ModComponents.FLARE_SUPPORT.value()));
-            if (raidNPC == null) raidNPC = CustomRaidRegistries.RAID_NPC_REGISTRY.getRandom(raid.boss().getTier(), DataAttacher.PLAYER.get(player), player.getRandom());
-            if (raidNPC == null || raidNPC.npc() == null) {
+            RaidAssister assister = null;
+            if (itemStack.has(ModComponents.FLARE_SUPPORT.value())) assister = CustomRaidRegistries.RAID_ASSISTER_REGISTRY.get(itemStack.get(ModComponents.FLARE_SUPPORT.value()));
+            if (assister == null) assister = CustomRaidRegistries.RAID_ASSISTER_REGISTRY.getRandom(raid.boss().getTier(), DataAttacher.PLAYER.get(player), player.getRandom());
+            if (assister == null) {
                 context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.cannot", itemStack.getDisplayName())), true);
                 return InteractionResult.FAIL;
             }
-            NPCClass npc = raidNPC.npc();
-            if (npc.getParty() == null) return InteractionResult.FAIL;
 
-            UseRaidFlareEvent event = new UseRaidFlareEvent(player, itemStack, npc);
+            UseRaidFlareEvent event = new UseRaidFlareEvent(player, itemStack, assister);
             if (!RaidEvents.USE_RAID_FLARE.postWithResult(event)) {
                 context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.cannot", itemStack.getDisplayName())), true);
                 return InteractionResult.FAIL;
             }
 
-            NPCEntity npcEntity = new NPCEntity(context.getLevel());
-            npcEntity.setNpc(npc);
-            npcEntity.moveTo(clickedPos);
-            npcEntity.setNoAi(true);
-            if (npc.getParty().isStatic()) npcEntity.setParty(npc.getParty().provide(npcEntity, RaidPartyProvider.Companion.calculateLevel(PlayerExtensionsKt.party(player), active.getBossEntity().getPokemon().getLevel()), List.of(player)));
-            raid.addNPC(npcEntity);
-            NPCBattleActor actor = BattleParticipant.npc(npcEntity, player).toActor();
+            Pair<? extends LivingEntity, ? extends AIBattleActor> pair = assister.initialize(context.getLevel(), clickedPos, active, player);
+            if (pair == null) {
+                context.getPlayer().displayClientMessage(ComponentUtils.getErrorMessage(Component.translatable("message.cobblemonraiddens.raid_flare.cannot", itemStack.getDisplayName())), true);
+                return InteractionResult.FAIL;
+            }
+
+            LivingEntity entity = pair.getFirst();
+            AIBattleActor actor = pair.getSecond();
+            raid.addNPC(entity);
 
             context.getLevel().playSound(null, context.getClickedPos().above(), SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 0.8F, 0.8F);
             ServerTaskTracker.INSTANCE.lerp(2F, progress -> {
                 ((ServerLevel) context.getLevel()).sendParticles(ParticleTypes.LARGE_SMOKE, clickedPos.x, clickedPos.y + 0.1, clickedPos.z, 3, 0.1, 0.1, 0.1, 0.04);
 
                 if (progress == 1F) {
-                    context.getLevel().addFreshEntity(npcEntity);
+                    context.getLevel().addFreshEntity(entity);
 
-                    npcEntity.lookAt(EntityAnchorArgument.Anchor.EYES, active.getBossEntity().getEyePosition());
+                    entity.lookAt(EntityAnchorArgument.Anchor.EYES, active.getBossEntity().getEyePosition());
                     ((ServerLevel) context.getLevel()).sendParticles(ParticleTypes.GUST_EMITTER_SMALL, clickedPos.x, clickedPos.y + 0.5, clickedPos.z, 1, 1.0, 0.0, 0.0, 0.0);
-                    npcEntity.playSound(SoundEvents.WIND_CHARGE_BURST.value());
+                    entity.playSound(SoundEvents.WIND_CHARGE_BURST.value());
 
                     if (raid.boss().getBattleFormat() != RaidBattleFormat.RAID) {
                         npcBattle(actor, BattleParticipant.wild(active.getBossEntity()).toActor(), raid);
                     }
                     else {
                         AsymmetricAPI.setRaidBattleActor(actor, battle);
-                        raid.addNPCBattle(npcEntity, battle);
+                        raid.addNPCBattle(entity, battle);
                     }
                 }
                 return Unit.INSTANCE;
@@ -142,19 +141,23 @@ public class RaidFlareItem extends Item {
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
     }
 
-    public static void npcBattle(NPCBattleActor actor, PokemonBattleActor pokemon, RaidSession raid) {
+    public static void npcBattle(AIBattleActor actor, PokemonBattleActor pokemon, RaidSession raid) {
         BattleType type = raid.boss().getBattleFormat().format().getBattleType();
         BattleSide side1 = AsymmetricBattleBuilder.createSide(type.getActorsPerSide(), actor);
         BattleSide side2 = AsymmetricBattleBuilder.createSide(type.getActorsPerSide(), pokemon);
+        EntityBackedBattleActor<? extends LivingEntity> entityBackedBattleActor = (EntityBackedBattleActor<? extends LivingEntity>) actor;
+
         BattleRegistry.startBattle(raid.boss().getBattleFormat().format(), side1, side2, true)
             .ifSuccessful(battle -> {
-                raid.addNPCBattle(actor.getNpc(), battle);
+                if (entityBackedBattleActor.getEntity() == null) return Unit.INSTANCE;
+                raid.addNPCBattle(entityBackedBattleActor.getEntity(), battle);
                 actor.setMustChoose(true);
                 pokemon.setMustChoose(true);
                 return Unit.INSTANCE;
             })
             .ifErrored(error -> {
-                raid.removeNPC(actor.getNpc());
+                if (entityBackedBattleActor.getEntity() == null) return Unit.INSTANCE;
+                raid.removeNPC(entityBackedBattleActor.getEntity());
                 return Unit.INSTANCE;
             });
     }

@@ -1,3 +1,4 @@
 - Added support for Pokemon forms for the raid boss generator.
+- Expanded Raid NPCs to allow registering RCT Trainers.
 - Fixed an issue with the raid flare when the number of max players was set to -1.
 - Fixed an issue with battles with raid NPCs hanging when a player faints.

@@ -53,7 +53,9 @@ dependencies {
     modCompileOnly "mcp.mobius.waila:wthit:fabric-$wthit_version"
 
     modCompileOnly "curse.maven:cobbledollars-859232:6604561"
-    modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:8876927"
+    modImplementation "curse.maven:radical-cobblemon-trainers-api-1152792:9149488"
+    modImplementation "curse.maven:rctmod-1009534:8951163"
+    modRuntimeOnly "curse.maven:forge-config-api-port-547434:7213608"
 
     modRuntimeOnly "io.wispforest:accessories-fabric:1.1.0-beta.52+1.21.1"
     modImplementation "curse.maven:cobblemon-mega-showdown-1189523:9343426"

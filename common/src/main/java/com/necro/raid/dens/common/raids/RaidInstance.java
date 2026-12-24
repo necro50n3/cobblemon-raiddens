@@ -14,7 +14,6 @@ import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.cobblemon.mod.common.battles.ai.StrongBattleAI;
 import com.cobblemon.mod.common.battles.dispatch.DispatchResultKt;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
-import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.item.battle.BagItem;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleApplyPassResponsePacket;
@@ -53,6 +52,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -207,7 +207,7 @@ public class RaidInstance {
         this.session.activePlayers().forEach(p -> RaidDenNetworkMessages.RAID_HEALTH_BAR.accept(p, entityIds, true));
     }
 
-    public void addNPC(NPCEntity npc, PokemonBattle battle) {
+    public void addNPC(LivingEntity npc, PokemonBattle battle) {
         if (this.boss.getMultiplayerHealthMulti() > 1.0F) this.applyHealthMulti();
         this.playerMap.put(npc.getUUID(), new RaidPlayer(this.boss));
 
@@ -485,7 +485,7 @@ public class RaidInstance {
             this.bossEntity.discard();
         }
 
-        for (NPCEntity npc : this.session().activeNPCs()) {
+        for (LivingEntity npc : this.session().activeNPCs()) {
             if (!npc.isRemoved()) npc.discard();
         }
 

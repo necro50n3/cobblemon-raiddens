@@ -8,6 +8,7 @@ public enum ModCompat {
     MEGA_SHOWDOWN("mega_showdown"),
     GENESISFORMS("genesisforms"),
     RCT_API("rctapi"),
+    RCT_MOD("rctmod"),
     SIZE_VARIATIONS("cobblemonsizevariation"),
     IRIS("iris"),
     VOCALIZED("cobblemon_vocalized"),
@@ -50,12 +51,12 @@ public enum ModCompat {
     }
 
     public boolean isNewerThanOrEqual(String version) {
-        if (!this.isLoaded() || this.version == null || VERSION_COMPARATOR == null) return false;
+        if (!this.isLoaded() || this.getVersion() == null || VERSION_COMPARATOR == null) return false;
         return this.compare(version) >= 0;
     }
 
     public boolean isOlderThanOrEqual(String version) {
-        if (!this.isLoaded() || this.version == null || VERSION_COMPARATOR == null) return false;
+        if (!this.isLoaded() || this.getVersion() == null || VERSION_COMPARATOR == null) return false;
         return this.compare(version) <= 0;
     }
 

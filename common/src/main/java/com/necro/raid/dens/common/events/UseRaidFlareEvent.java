@@ -1,7 +1,7 @@
 package com.necro.raid.dens.common.events;
 
 import com.cobblemon.mod.common.api.events.Cancelable;
-import com.cobblemon.mod.common.api.npc.NPCClass;
+import com.necro.raid.dens.common.data.support.RaidAssister;
 import com.necro.raid.dens.common.items.item.RaidFlareItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -14,12 +14,12 @@ import net.minecraft.world.item.ItemStack;
 public class UseRaidFlareEvent extends Cancelable {
     private final ServerPlayer player;
     private final ItemStack raidFlare;
-    private final NPCClass npc;
+    private final RaidAssister assister;
 
-    public UseRaidFlareEvent(ServerPlayer player, ItemStack raidFlare, NPCClass npc) {
+    public UseRaidFlareEvent(ServerPlayer player, ItemStack raidFlare, RaidAssister assister) {
         this.player = player;
         this.raidFlare = raidFlare;
-        this.npc = npc;
+        this.assister = assister;
     }
 
     public ServerPlayer player() {
@@ -30,7 +30,7 @@ public class UseRaidFlareEvent extends Cancelable {
         return this.raidFlare;
     }
 
-    public NPCClass npc() {
-        return this.npc;
+    public RaidAssister assister() {
+        return this.assister;
     }
 }

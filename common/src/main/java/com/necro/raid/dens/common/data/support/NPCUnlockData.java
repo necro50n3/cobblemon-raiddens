@@ -17,7 +17,7 @@ public class NPCUnlockData extends HashSet<ResourceLocation> {
         this.addAll(npcs);
     }
 
-    public boolean isLocked(RaidNPC npc) {
+    public boolean isLocked(RaidAssister npc) {
         return npc == null || (npc.isLocked() && !this.contains(npc.id()));
     }
 

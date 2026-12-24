@@ -8,7 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.necro.raid.dens.common.commands.permission.RaidDenPermission;
 import com.necro.raid.dens.common.data.support.NPCUnlockData;
-import com.necro.raid.dens.common.data.support.RaidNPC;
+import com.necro.raid.dens.common.data.support.RaidAssister;
 import com.necro.raid.dens.common.registry.CustomRaidRegistries;
 import com.necro.raid.dens.common.util.DataAttacher;
 import net.minecraft.commands.CommandBuildContext;
@@ -32,7 +32,7 @@ public class RaidNPCCommands {
     public static final SuggestionProvider<CommandSourceStack> RAID_NPCS = (context, builder) -> {
         String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
 
-        for (ResourceLocation id : CustomRaidRegistries.RAID_NPC_REGISTRY.keySet()) {
+        for (ResourceLocation id : CustomRaidRegistries.RAID_ASSISTER_REGISTRY.keySet()) {
             if (id.toString().toLowerCase(Locale.ROOT).startsWith(remaining)) {
                 builder.suggest(id.toString());
             }
@@ -78,46 +78,46 @@ public class RaidNPCCommands {
 
     private static int unlockAllNPCs(CommandContext<CommandSourceStack> context, ServerPlayer player) {
         NPCUnlockData unlockData = DataAttacher.PLAYER.get(player);
-        return modifyNPCData(context, player, CustomRaidRegistries.RAID_NPC_REGISTRY.values(), unlockData::add,
+        return modifyNPCData(context, player, CustomRaidRegistries.RAID_ASSISTER_REGISTRY.values(), unlockData::add,
             Component.translatable("message.cobblemonraiddens.npc.unlock_all.source", player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.unlock_all.player")
         );
     }
 
     private static int unlockNPC(CommandContext<CommandSourceStack> context, ServerPlayer player, ResourceLocation location) {
-        RaidNPC npc = CustomRaidRegistries.RAID_NPC_REGISTRY.get(location);
-        if (npc == null) {
+        RaidAssister assister = CustomRaidRegistries.RAID_ASSISTER_REGISTRY.get(location);
+        if (assister == null) {
             context.getSource().sendSystemMessage(Component.translatable("message.cobblemonraiddens.npc.missing_npc", location));
             return 0;
         }
-        return modifyNPCData(context, player, List.of(npc), data -> DataAttacher.PLAYER.get(player).add(data),
+        return modifyNPCData(context, player, List.of(assister), data -> DataAttacher.PLAYER.get(player).add(data),
             Component.translatable("message.cobblemonraiddens.npc.unlock_one.source", toTranslatable(location),  player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.unlock_one.player", toTranslatable(location))
         );
     }
 
     private static int lockAllNPCs(CommandContext<CommandSourceStack> context, ServerPlayer player) {
-        return modifyAllNPCData(context, player, data -> data.removeAll(CustomRaidRegistries.RAID_NPC_REGISTRY.keySet()),
+        return modifyAllNPCData(context, player, data -> data.removeAll(CustomRaidRegistries.RAID_ASSISTER_REGISTRY.keySet()),
             Component.translatable("message.cobblemonraiddens.npc.lock_all.source", player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.lock_all.player")
         );
     }
 
     private static int lockNPC(CommandContext<CommandSourceStack> context, ServerPlayer player, ResourceLocation location) {
-        RaidNPC npc = CustomRaidRegistries.RAID_NPC_REGISTRY.get(location);
-        if (npc == null) {
+        RaidAssister assister = CustomRaidRegistries.RAID_ASSISTER_REGISTRY.get(location);
+        if (assister == null) {
             context.getSource().sendSystemMessage(Component.translatable("message.cobblemonraiddens.npc.missing_npc", location));
             return 0;
         }
-        return modifyNPCData(context, player, List.of(npc), data -> DataAttacher.PLAYER.get(player).remove(data),
+        return modifyNPCData(context, player, List.of(assister), data -> DataAttacher.PLAYER.get(player).remove(data),
             Component.translatable("message.cobblemonraiddens.npc.lock_one.source", toTranslatable(location), player.getName()),
             Component.translatable("message.cobblemonraiddens.npc.lock_one.player", toTranslatable(location))
         );
     }
 
-    private static int modifyNPCData(CommandContext<CommandSourceStack> context, ServerPlayer player, Collection<RaidNPC> npcs, Consumer<ResourceLocation> consumer, Component sourceMessage, Component playerMessage) {
+    private static int modifyNPCData(CommandContext<CommandSourceStack> context, ServerPlayer player, Collection<RaidAssister> assisters, Consumer<ResourceLocation> consumer, Component sourceMessage, Component playerMessage) {
         if (player == null) return 0;
-        npcs.forEach(npc -> { if (npc.isLocked()) consumer.accept(npc.id()); });
+        assisters.forEach(assister -> { if (assister.isLocked()) consumer.accept(assister.id()); });
         context.getSource().sendSystemMessage(sourceMessage);
         player.sendSystemMessage(playerMessage);
         return 1;

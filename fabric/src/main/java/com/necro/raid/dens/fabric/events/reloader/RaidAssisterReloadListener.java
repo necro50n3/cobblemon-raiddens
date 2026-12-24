@@ -1,13 +1,13 @@
 package com.necro.raid.dens.fabric.events.reloader;
 
 import com.necro.raid.dens.common.CobblemonRaidDens;
-import com.necro.raid.dens.common.reloaders.RaidNPCReloadImpl;
+import com.necro.raid.dens.common.reloaders.RaidAssisterReloadImpl;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.NotNull;
 
-public class RaidNPCReloadListener extends RaidNPCReloadImpl implements SimpleSynchronousResourceReloadListener {
+public class RaidAssisterReloadListener extends RaidAssisterReloadImpl implements SimpleSynchronousResourceReloadListener {
     @Override
     public ResourceLocation getFabricId() {
         return ResourceLocation.fromNamespaceAndPath(CobblemonRaidDens.MOD_ID, "raid/npc");
