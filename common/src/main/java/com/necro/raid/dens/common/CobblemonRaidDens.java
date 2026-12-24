@@ -142,7 +142,7 @@ public class CobblemonRaidDens {
         });
         CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.HIGHEST, event -> {
             if (event.getBattle().getEnded() || event.getKilled().getActor().getType() != ActorType.PLAYER) return Unit.INSTANCE;
-            else if (StreamSupport.stream(event.getBattle().getActors().spliterator(), false).anyMatch(actor -> actor.getType() == ActorType.PLAYER)) return Unit.INSTANCE;
+            else if (StreamSupport.stream(event.getBattle().getActors().spliterator(), false).anyMatch(actor -> actor.getType() == ActorType.PLAYER && actor.getPokemonList().stream().anyMatch(pokemon -> pokemon.getHealth() > 0))) return Unit.INSTANCE;
             event.getBattle().getActors().forEach(actor -> {
                 if (actor instanceof AIBattleActor aiActor) aiActor.onChoiceRequested();
             });

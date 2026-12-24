@@ -138,6 +138,18 @@
 
         if (wasDamaged && pokemon.hp === pokemon.maxhp) pokemon.hp = Math.max(1, pokemon.hp - 1);
     },
+    onFoeFaint() {
+        for (let i = this.sentLogPos; i < this.log.length - 2; i++) {
+            if (this.log[i] === '|split|p2' && this.log[i + 1].startsWith('|-damage|p2a:') && this.log[i + 2].startsWith('|-damage|p2a:')) {
+                this.log.splice(i, 3);
+                i--;
+            }
+            else if (this.log[i] === '|split|p2' && this.log[i + 1].startsWith('|-heal|p2a:') && this.log[i + 2].startsWith('|-heal|p2a:')) {
+                this.log.splice(i, 3);
+                i--;
+            }
+        }
+    },
     onResidual(pokemon) {
         let wasDamaged = false;
         for (let i = this.sentLogPos; i < this.log.length - 2; i++) {

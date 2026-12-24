@@ -1,9 +1,12 @@
 package com.necro.raid.dens.common.mixins.raid;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.cobblemon.mod.common.battles.PassActionResponse;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -80,21 +83,27 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void crd_checkForInputDispatchInject(CallbackInfo ci) {
         if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
-        if (this.crd_isRaid() && StreamSupport.stream(this.getActivePokemon().spliterator(), false).noneMatch(pokemon -> pokemon.isAlive() && pokemon.getActor().getType() == ActorType.PLAYER)) {
-            ci.cancel();
-        }
+        if (!this.crd_isRaid() || this.crd_battleHasPlayer()) return;
+        ci.cancel();
     }
 
     @Inject(method = "tick", at = @At("RETURN"), remap = false)
     private void tickInject(CallbackInfo ci) {
         if (!CobblemonRaidDens.CONFIG.enable_raid_flare) return;
-        if (!this.getStarted() || !this.crd_isRaid() || StreamSupport.stream(this.getActivePokemon().spliterator(), false).anyMatch(pokemon -> pokemon.isAlive() && pokemon.getActor().getType() == ActorType.PLAYER)) return;
         if (this.ticks % 200 == 0) {
+            if (this.getEnded() || !this.getStarted() || !this.crd_isRaid() || this.crd_battleHasPlayer()) return;
             this.getActors().forEach(actor -> {
+                if (actor.getRequest() != null && actor.getResponses().isEmpty() && actor instanceof AIBattleActor aiActor) aiActor.onChoiceRequested();
+                else if (actor instanceof PlayerBattleActor playerActor) playerActor.forceChoose(PassActionResponse.INSTANCE);
                 if (!actor.getResponses().isEmpty()) actor.writeShowdownResponse();
                 actor.getResponses().clear();
                 actor.setRequest(null);
             });
         }
+    }
+
+    @Unique
+    private boolean crd_battleHasPlayer() {
+        return StreamSupport.stream(this.getActors().spliterator(), false).anyMatch(actor -> actor.getType() == ActorType.PLAYER && actor.getPokemonList().stream().anyMatch(pokemon -> pokemon.getHealth() > 0));
     }
 }
