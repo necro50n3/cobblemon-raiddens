@@ -1,1 +1,3 @@
 - Added raidite and ores to common c tags.
+- Fixed an exploit relating to leaving raid battles.
+- Fixed a minor timing issue with the force SOS script.

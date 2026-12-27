@@ -168,6 +168,10 @@ public class RaidSession {
         return null;
     }
 
+    public boolean isLastNode() {
+        return this.currentNodeIndex == this.nodes().size() - 1;
+    }
+
     public void addPlayer(ServerPlayer player) {
         this.activePlayers.add(player);
         this.playerLives.putIfAbsent(player.getUUID(), this.boss().getLives());

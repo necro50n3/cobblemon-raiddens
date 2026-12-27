@@ -48,6 +48,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class ForceSOSInstruction implements ActionEffectInstruction {
     private CompletableFuture<?> future;
@@ -155,13 +156,15 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
             newEntity.playSound(SoundEvents.WIND_CHARGE_BURST.value());
             ((IBattleSpawn) spawn).aba_setBattleSpawn();
             newEntity.setDrops(new DropTable());
-
             newEntity.setBattleId(battle.getBattleId());
-            raid.updateBattleContext(null, b -> {
-                PokemonBattleActor wildActor = BattleParticipant.wild(newEntity).toActor();
-                AsymmetricAPI.setMultiBattleActor(wildActor, b, otherSide);
-                ShowdownService.Companion.getService().send(b.getBattleId(), new String[]{">p" + otherSide + " move " + newEntity.getRandom().nextInt(1, spawn.getMoveSet().getMoves().size() + 1)});
-            });
+
+            BattleParticipant<PokemonBattleActor> wildActor = BattleParticipant.wild(newEntity);
+            Consumer<PokemonBattle> battleStarter = b -> {
+                AsymmetricAPI.setMultiBattleActor(wildActor.toActor(), battle, otherSide);
+                ShowdownService.Companion.getService().send(battle.getBattleId(), new String[]{">p" + otherSide + " move " + newEntity.getRandom().nextInt(1, spawn.getMoveSet().getMoves().size() + 1)});
+            };
+            battleStarter.accept(battle);
+            raid.updateBattleContext(battle, battleStarter);
 
             battle.broadcastChatMessage(Component.translatable("sosencounters.battle.sos.success", newEntity.getDisplayName()));
             return new UntilDispatch(() -> !this.holds.contains("effects"));

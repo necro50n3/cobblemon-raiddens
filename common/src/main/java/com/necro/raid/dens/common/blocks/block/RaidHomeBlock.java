@@ -3,6 +3,10 @@ package com.necro.raid.dens.common.blocks.block;
 import com.mojang.serialization.MapCodec;
 import com.necro.raid.dens.common.blocks.ModBlocks;
 import com.necro.raid.dens.common.blocks.entity.RaidHomeBlockEntity;
+import com.necro.raid.dens.common.raids.RaidInstance;
+import com.necro.raid.dens.common.raids.RaidSession;
+import com.necro.raid.dens.common.raids.helpers.RaidHelper;
+import com.necro.raid.dens.common.raids.helpers.RaidJoinHelper;
 import com.necro.raid.dens.common.util.IRaidTeleporter;
 import com.necro.raid.dens.common.util.RaidUtils;
 import net.minecraft.core.BlockPos;
@@ -19,6 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
+
 public class RaidHomeBlock extends BaseEntityBlock {
     public static final MapCodec<RaidHomeBlock> CODEC = simpleCodec(RaidHomeBlock::new);
 
@@ -30,6 +36,10 @@ public class RaidHomeBlock extends BaseEntityBlock {
     protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull Player player, @NotNull BlockHitResult blockHitResult) {
         if (!level.isClientSide()) {
             if (!RaidUtils.isRaidDimension(level)) return InteractionResult.FAIL;
+            UUID uuid = RaidJoinHelper.isParticipating(player, false) ? RaidJoinHelper.getParticipant(player).raid() : null;
+            RaidSession raid = uuid != null ? RaidHelper.ACTIVE_RAIDS.get(uuid) : null;
+            RaidInstance instance = raid != null ? raid.getActive() : null;
+            if (instance != null && raid.isLastNode() && instance.getBossEntity().isDeadOrDying() && !instance.getBossEntity().isRemoved()) return InteractionResult.FAIL;
             ((IRaidTeleporter) player).crd_returnHome();
             return InteractionResult.SUCCESS;
         }
