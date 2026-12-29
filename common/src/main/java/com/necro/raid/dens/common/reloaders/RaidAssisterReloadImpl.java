@@ -25,11 +25,11 @@ public class RaidAssisterReloadImpl extends AbstractReloadImpl {
     protected void onLoad(ResourceLocation key, JsonObject object) {
         RaidAssister assister;
         if (ModCompat.RCT_MOD.isLoaded() && object.has("trainer")) assister = RaidAssister.GSON.fromJson(object, RaidTrainer.class);
+        else if (object.has("npc")) assister = RaidAssister.GSON.fromJson(object, RaidNPC.class);
         else if (object.has("trainer")) {
             this.onError(key, new JsonParseException("Attempted to register RCT Trainer without RCT installed"));
             return;
         }
-        else if (object.has("npc")) assister = RaidAssister.GSON.fromJson(object, RaidNPC.class);
         else {
             this.onError(key, new JsonParseException("Missing required key \"trainer\" or \"npc\""));
             return;
