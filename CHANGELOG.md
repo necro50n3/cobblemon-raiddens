@@ -2,3 +2,4 @@
 - Fixed an exploit relating to leaving raid battles.
 - Fixed a minor timing issue with the force SOS script.
 - Fixed the Morpeko raid incorrectly being Banette.
+- Fixed a compatibility bug with Cobbreeding when an egg hatches mid-raid.

@@ -93,9 +93,7 @@ public class RewardHandler {
                     if (!RaidEvents.REWARD_POKEMON.postWithResult(new RewardPokemonEvent(player, this.pokemonReward))) return false;
 
                     this.pokemonReward.setCaughtBall(pokeBallItem.getPokeBall());
-                    this.pokemonReward.setOriginalTrainer(this.playerUUID);
-                    this.pokemonReward.refreshOriginalTrainer();
-                    PlayerExtensionsKt.pc(player).add(this.pokemonReward);
+                    if (!PlayerExtensionsKt.party(player).add(this.pokemonReward)) return false;
 
                     player.getMainHandItem().consume(1, player);
                     RaidDenCriteriaTriggers.triggerRaidShiny(player, this.pokemonReward);
