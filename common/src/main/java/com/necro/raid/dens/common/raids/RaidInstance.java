@@ -265,7 +265,7 @@ public class RaidInstance {
         this.removeFromBossEvent(player);
 
         if (battle != null) {
-            if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID) {
+            if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID || battle.getEnded()) {
                 this.battles.remove(battle);
                 ((IRaidBattle) battle).crd_setRaidSession(null);
                 if (!battle.getEnded()) battle.stop();
@@ -326,7 +326,7 @@ public class RaidInstance {
             }
         }
 
-        if (this.raidState != RaidState.NOT_STARTED) {
+        if (this.raidState != RaidState.NOT_STARTED && !this.isFinished()) {
             if ((this.session.failedPlayers().size() + this.session.failedNPCs().size()) >= this.playerMap.size()) this.stopInstance(false);
             else if (this.session.activePlayers().stream().allMatch(p -> p.level() != this.bossEntity.level())) this.stopInstance(false);
             if (!this.isFinished()) this.runScripts(RaidTriggerType.FAINT, battle);
@@ -335,14 +335,14 @@ public class RaidInstance {
 
     public void removeNPC(@Nullable PokemonBattle battle, boolean ignoreLives) {
         if (battle != null) {
-            if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID) {
+            if (this.session().boss().getBattleFormat() != RaidBattleFormat.RAID || battle.getEnded()) {
                 this.battles.remove(battle);
                 ((IRaidBattle) battle).crd_setRaidSession(null);
                 if (!battle.getEnded()) battle.stop();
             }
         }
 
-        if (this.raidState != RaidState.NOT_STARTED) {
+        if (this.raidState != RaidState.NOT_STARTED && !this.isFinished()) {
             if ((this.session.failedPlayers().size() + this.session.failedNPCs().size()) >= this.playerMap.size()) this.stopInstance(false);
             else if (this.session.activePlayers().stream().allMatch(p -> p.level() != this.bossEntity.level())) this.stopInstance(false);
             if (!this.isFinished()) this.runScripts(RaidTriggerType.FAINT, battle);
