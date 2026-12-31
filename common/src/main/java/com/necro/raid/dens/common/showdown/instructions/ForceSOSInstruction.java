@@ -21,6 +21,7 @@ import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.battles.runner.ShowdownService;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.cobblemon.mod.common.pokemon.properties.UncatchableProperty;
 import com.necro.asymmetric.battles.common.api.AsymmetricAPI;
 import com.necro.asymmetric.battles.common.api.BattleParticipant;
 import com.necro.asymmetric.battles.common.util.IBattleSpawn;
@@ -157,9 +158,15 @@ public class ForceSOSInstruction implements ActionEffectInstruction {
             ((IBattleSpawn) spawn).aba_setBattleSpawn();
             newEntity.setDrops(new DropTable());
             newEntity.setBattleId(battle.getBattleId());
+            UncatchableProperty.INSTANCE.uncatchable().apply(newEntity);
 
             BattleParticipant<PokemonBattleActor> wildActor = BattleParticipant.wild(newEntity);
             Consumer<PokemonBattle> battleStarter = b -> {
+                PokemonBattleActor battleActor = wildActor.toActor();
+                battleActor.getPokemon().getPostBattleEntityOperations().add(e -> {
+                    e.discard();
+                    return Unit.INSTANCE;
+                });
                 AsymmetricAPI.setMultiBattleActor(wildActor.toActor(), battle, otherSide);
                 ShowdownService.Companion.getService().send(battle.getBattleId(), new String[]{">p" + otherSide + " move " + newEntity.getRandom().nextInt(1, spawn.getMoveSet().getMoves().size() + 1)});
             };
