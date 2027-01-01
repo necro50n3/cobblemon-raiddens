@@ -7,6 +7,8 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.PassActionResponse;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.necro.raid.dens.common.CobblemonRaidDens;
 import com.necro.raid.dens.common.raids.RaidInstance;
 import com.necro.raid.dens.common.raids.RaidSession;
@@ -47,6 +49,9 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Unique
     private RaidSession crd_raidSession;
 
+    @Unique
+    private boolean crd_wasRaid;
+
     @Override
     public boolean crd_isRaid() {
         return this.crd_raidSession != null;
@@ -60,6 +65,7 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
     @Override
     public void crd_setRaidSession(RaidSession raid) {
         this.crd_raidSession = raid;
+        if (raid != null) this.crd_wasRaid = true;
     }
 
     @Inject(method = "turn", at = @At("RETURN"), remap = false)
@@ -74,9 +80,36 @@ public abstract class PokemonBattleMixin implements IRaidBattle {
         if (!this.crd_isRaid()) return;
         RaidSession session = this.crd_getRaidSession();
         RaidInstance raid = session.getActive();
-        if (session.isFinished() || raid == null || raid.isFinished()) {
+        if (session.isFinished() || raid == null || raid.isFinished() || !raid.getBattles().contains((Object) this)) {
+            this.crd_setRaidSession(null);
             if (!this.getEnded()) this.stop();
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "stop", at = @At("HEAD"), remap = false, cancellable = true)
+    private void crd_stopInject(CallbackInfo ci) {
+        if (this.crd_wasRaid && this.getEnded()) ci.cancel();
+    }
+
+    @WrapOperation(
+        method = "stop",
+        at = @At(
+            value = "INVOKE",
+            target = "Lcom/cobblemon/mod/common/api/battles/model/PokemonBattle;writeShowdownAction([Ljava/lang/String;)V"
+        ),
+        remap = false
+    )
+    private void crd_wrapStopWriteShowdownAction(PokemonBattle instance, String[] messages, Operation<Void> original) {
+        if (!this.crd_wasRaid) {
+            original.call(instance, messages);
+            return;
+        }
+        try {
+            original.call(instance, messages);
+        }
+        catch (Exception e) {
+            CobblemonRaidDens.LOGGER.warn("Failed to send stop action to Showdown for raid battle {}", instance.getBattleId(), e);
         }
     }
 

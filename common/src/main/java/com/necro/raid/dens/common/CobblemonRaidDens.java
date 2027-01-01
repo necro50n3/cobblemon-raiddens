@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.events.drops.LootDroppedEvent;
 import com.cobblemon.mod.common.api.events.entity.SpawnEvent;
@@ -41,12 +42,14 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Jankson;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.JsonElement;
+import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.StreamSupport;
 
 public class CobblemonRaidDens {
@@ -116,10 +119,6 @@ public class CobblemonRaidDens {
     }
 
     private static void registerCobblemonEvents() {
-        CobblemonEvents.BATTLE_FLED.subscribe(Priority.HIGHEST, event -> {
-            raidFailEvent(event.getBattle(), true);
-            return Unit.INSTANCE;
-        });
         CobblemonEvents.LOOT_DROPPED.subscribe(Priority.HIGHEST, event -> {
             cancelLootDrops(event);
             return Unit.INSTANCE;
@@ -137,7 +136,7 @@ public class CobblemonRaidDens {
             return Unit.INSTANCE;
         });
         CobblemonEvents.BATTLE_ENDED.subscribe(Priority.HIGHEST, event -> {
-            raidFailEvent(event.getBattle(), false);
+            raidFailEvent(event.getBattle(), event.getBattle().getFled());
             return Unit.INSTANCE;
         });
         CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.HIGHEST, event -> {
@@ -150,7 +149,7 @@ public class CobblemonRaidDens {
         });
         PlatformEvents.SERVER_PLAYER_LOGOUT.subscribe(Priority.HIGHEST, event -> {
             PokemonBattle battle = BattleRegistry.getBattleByParticipatingPlayer(event.getPlayer());
-            if (battle != null) raidFailEvent(battle, false);
+            if (battle != null) raidFailEvent(battle, event.getPlayer(), false);
         });
     }
 
@@ -160,8 +159,30 @@ public class CobblemonRaidDens {
             if (session == null || session.isFinished() || (session.getActive() != null && session.getActive().isFinished())) return;
             else if (session.getActive() != null && session.getActive().getRaidState() == RaidState.SUCCESS) return;
             if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor || actor instanceof NPCBattleActor)) return;
-            battle.getLosers().stream().filter(PlayerBattleActor.class::isInstance).forEach(actor -> session.removePlayer(((PlayerBattleActor) actor).getEntity(), battle, ignoreLives));
-            battle.getLosers().stream().filter(NPCBattleActor.class::isInstance).forEach(actor -> session.removeNPC(((NPCBattleActor) actor).getEntity(), battle, true));
+            List<BattleActor> losers = !battle.getLosers().isEmpty()
+                ? battle.getLosers()
+                : StreamSupport.stream(battle.getActors().spliterator(), false).toList();
+            losers.stream()
+                .filter(PlayerBattleActor.class::isInstance)
+                .map(actor -> ((PlayerBattleActor) actor).getEntity())
+                .filter(Objects::nonNull)
+                .forEach(player -> session.removePlayer(player, battle, ignoreLives));
+            losers.stream()
+                .filter(NPCBattleActor.class::isInstance)
+                .map(actor -> ((NPCBattleActor) actor).getEntity())
+                .filter(Objects::nonNull)
+                .forEach(npc -> session.removeNPC(npc, battle, true));
+        }
+        catch (NullPointerException ignored) {}
+    }
+
+    private static void raidFailEvent(PokemonBattle battle, ServerPlayer player, boolean ignoreLives) {
+        try {
+            RaidSession session = ((IRaidBattle) battle).crd_getRaidSession();
+            if (session == null || session.isFinished() || (session.getActive() != null && session.getActive().isFinished())) return;
+            else if (session.getActive() != null && session.getActive().getRaidState() == RaidState.SUCCESS) return;
+            if (battle.getWinners().stream().anyMatch(actor -> actor instanceof PlayerBattleActor || actor instanceof NPCBattleActor)) return;
+            session.removePlayer(player, battle, ignoreLives);
         }
         catch (NullPointerException ignored) {}
     }
